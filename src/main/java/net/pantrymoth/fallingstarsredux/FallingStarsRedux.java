@@ -2,6 +2,7 @@ package net.pantrymoth.fallingstarsredux;
 
 import net.minecraft.world.item.CreativeModeTabs;
 import net.pantrymoth.fallingstarsredux.block.ModBlocks;
+import net.pantrymoth.fallingstarsredux.entity.ModEntities;
 import net.pantrymoth.fallingstarsredux.item.ModCreativeModeTabs;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
@@ -45,6 +46,8 @@ public class FallingStarsRedux {
         ModBlocks.register(modEventBus);
 
         ModSounds.register(modEventBus);
+
+        ModEntities.register(modEventBus);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);

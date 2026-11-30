@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.util.DeferredSoundType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
 
@@ -17,6 +18,8 @@ public class ModSounds {
     public static final Supplier<SoundEvent> STAR_SHARD_CHARGE = registerSoundEvent("star_shard_charge");
     public static final Supplier<SoundEvent> CHARGE_FAIL = registerSoundEvent("charge_fail");
     public static final Supplier<SoundEvent> STAR_PICKED_UP = registerSoundEvent("star_picked_up");
+
+
 
 
 

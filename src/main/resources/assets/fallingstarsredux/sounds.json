@@ -1,14 +1,14 @@
 {
   "star_shard_use": {
-    "subtitles": "sounds.fallingstars.star_shard_use",
+    "subtitles": "sounds.fallingstarsredux.star_shard_use",
     "sounds": [
-      "fallingstars:star_shard_use"
+      "fallingstarsredux:star_shard_use"
     ]
   },
   "star_shard_charge": {
-    "subtitles": "sounds.fallingstars.star_shard_charge",
+    "subtitles": "sounds.fallingstarsredux.star_shard_charge",
     "sounds": [
-      "fallingstars:star_shard_charge"
+      "fallingstarsredux:star_shard_charge"
     ]
   }
 }

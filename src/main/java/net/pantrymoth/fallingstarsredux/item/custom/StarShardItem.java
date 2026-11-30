@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
 
@@ -21,7 +23,8 @@ public class StarShardItem extends Item {
         return UseAnim.BOW;
     }
 
-    public int getUseDuration(ItemStack pStack) {
+    @Override
+    public int getUseDuration(ItemStack pStack, LivingEntity entity) {
         return 30;
     }
 
@@ -61,7 +64,7 @@ public class StarShardItem extends Item {
         if((pEntityLiving instanceof Player player)){
             player.getCooldowns().addCooldown(this, 30);
             pLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    ModSounds.STAR_SHARD_CHARGE.get(), SoundSource.NEUTRAL, 0.5f, 1f);
+                    ModSounds.STAR_SHARD_CHARGE.get(), SoundSource.NEUTRAL, 1f, 1f);
             if (!player.getInventory().add(newItem)) {
                 player.drop(newItem, false);
                 player.experienceLevel = player.experienceLevel-3;

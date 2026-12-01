@@ -18,6 +18,9 @@ public class ModItems {
     public static final DeferredItem<Item> INFUSED_STAR_SHARD = ITEMS.register("infused_star_shard",
             () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
+    public static final DeferredItem<Item> STAR_DUST = ITEMS.register("star_dust",
+            () -> new Item(new Item.Properties()));
+
 
 
     public static void register(IEventBus eventBus) {

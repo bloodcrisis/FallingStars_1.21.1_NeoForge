@@ -21,6 +21,7 @@ public class ModCreativeModeTabs {
                     .title(Component.translatable("creativetab.fallingstarsredux.falling_stars_items"))
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModItems.STAR_SHARD);
+                        output.accept(ModItems.STAR_DUST);
                         output.accept(ModItems.INFUSED_STAR_SHARD);
                     }).build());
 

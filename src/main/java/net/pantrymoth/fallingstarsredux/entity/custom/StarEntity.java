@@ -26,4 +26,9 @@ public class StarEntity extends Entity {
     protected void addAdditionalSaveData(CompoundTag compound) {
 
     }
+
+
+    public int getIcon() {
+        return 0;
+    }
 }

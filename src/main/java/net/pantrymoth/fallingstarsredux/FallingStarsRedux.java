@@ -1,8 +1,13 @@
 package net.pantrymoth.fallingstarsredux;
 
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.pantrymoth.fallingstarsredux.block.ModBlocks;
 import net.pantrymoth.fallingstarsredux.entity.ModEntities;
+import net.pantrymoth.fallingstarsredux.entity.client.StarRenderer;
 import net.pantrymoth.fallingstarsredux.item.ModCreativeModeTabs;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
@@ -63,7 +68,11 @@ public class FallingStarsRedux {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if(event.getTabKey() == CreativeModeTabs.INGREDIENTS){
             event.accept(ModItems.STAR_SHARD);
-        } if(event.getTabKey() == CreativeModeTabs.INGREDIENTS){
+        }
+        if(event.getTabKey() == CreativeModeTabs.INGREDIENTS){
+            event.accept(ModItems.STAR_DUST);
+        }
+        if(event.getTabKey() == CreativeModeTabs.INGREDIENTS){
             event.accept(ModItems.INFUSED_STAR_SHARD);
         }
 
@@ -78,5 +87,13 @@ public class FallingStarsRedux {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
 
+    }
+
+    @EventBusSubscriber(modid = MOD_ID)
+    public static class ClientModEvents {
+        @SubscribeEvent
+        public static void clientSetup(FMLClientSetupEvent event) {
+            EntityRenderers.register(ModEntities.STAR.get(), StarRenderer :: new);
+        }
     }
 }

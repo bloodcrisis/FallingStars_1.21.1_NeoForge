@@ -13,49 +13,45 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
+import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
 
 @OnlyIn(Dist.CLIENT)
-public class StarRenderer extends EntityRenderer<ExperienceOrb> {
-    private static final ResourceLocation EXPERIENCE_ORB_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/experience_orb.png");
-    private static final RenderType RENDER_TYPE = RenderType.itemEntityTranslucentCull(EXPERIENCE_ORB_LOCATION);
+public class StarRenderer extends EntityRenderer<StarEntity> {
+    private static final ResourceLocation STAR_TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath(FallingStarsRedux.MOD_ID, "textures/entity/star.png");
+    private static final RenderType RENDER_TYPE = RenderType.itemEntityTranslucentCull(STAR_TEXTURE_LOCATION);
 
     public StarRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.15F;
-        this.shadowStrength = 0.75F;
+        this.shadowStrength = 0.0F;
     }
 
-    protected int getBlockLightLevel(ExperienceOrb entity, BlockPos pos) {
+    protected int getBlockLightLevel(StarEntity entity, BlockPos pos) {
         return Mth.clamp(super.getBlockLightLevel(entity, pos) + 7, 0, 15);
     }
 
-    public void render(ExperienceOrb entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    public void render(StarEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        int i = entity.getIcon();
-        float f = (float)(i % 4 * 16 + 0) / 64.0F;
-        float f1 = (float)(i % 4 * 16 + 16) / 64.0F;
-        float f2 = (float)(i / 4 * 16 + 0) / 64.0F;
-        float f3 = (float)(i / 4 * 16 + 16) / 64.0F;
-        float f4 = 1.0F;
-        float f5 = 0.5F;
-        float f6 = 0.25F;
-        float f7 = 255.0F;
         float f8 = ((float)entity.tickCount + partialTicks) / 2.0F;
         int j = (int)((Mth.sin(f8 + 0.0F) + 1.0F) * 0.5F * 255.0F);
-        int k = 255;
         int l = (int)((Mth.sin(f8 + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
-        poseStack.translate(0.0F, 0.1F, 0.0F);
+        poseStack.translate(0.0F, 0.5F, 0.0F);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        float f9 = 0.3F;
-        poseStack.scale(0.3F, 0.3F, 0.3F);
+        poseStack.scale(1F, 1F, 1F);
         VertexConsumer vertexconsumer = buffer.getBuffer(RENDER_TYPE);
         PoseStack.Pose posestack$pose = poseStack.last();
-        vertex(vertexconsumer, posestack$pose, -0.5F, -0.25F, j, 255, l, f, f3, packedLight);
-        vertex(vertexconsumer, posestack$pose, 0.5F, -0.25F, j, 255, l, f1, f3, packedLight);
-        vertex(vertexconsumer, posestack$pose, 0.5F, 0.75F, j, 255, l, f1, f2, packedLight);
-        vertex(vertexconsumer, posestack$pose, -0.5F, 0.75F, j, 255, l, f, f2, packedLight);
+        vertex(vertexconsumer, posestack$pose, -0.5F, -0.25F, j, 255, l, 0f, 0f, packedLight);
+        vertex(vertexconsumer, posestack$pose, 0.5F, -0.25F, j, 255, l, 1f, 0f, packedLight);
+        vertex(vertexconsumer, posestack$pose, 0.5F, 0.75F, j, 255, l, 1f, 1f, packedLight);
+        vertex(vertexconsumer, posestack$pose, -0.5F, 0.75F, j, 255, l, 0f, 1f, packedLight);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(StarEntity entity) {
+        return null;
     }
 
     private static void vertex(
@@ -82,6 +78,6 @@ public class StarRenderer extends EntityRenderer<ExperienceOrb> {
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(ExperienceOrb entity) {
-        return EXPERIENCE_ORB_LOCATION;
+        return STAR_TEXTURE_LOCATION;
     }
 }

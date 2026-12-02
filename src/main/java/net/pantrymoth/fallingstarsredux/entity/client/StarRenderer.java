@@ -9,21 +9,17 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
 import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import net.pantrymoth.fallingstarsredux.render.ModRenderTypes;
 
 @OnlyIn(Dist.CLIENT)
 public class StarRenderer extends EntityRenderer<StarEntity> {
     private static final ResourceLocation STAR_TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath(FallingStarsRedux.MOD_ID, "textures/entity/star.png");
-    private static final RenderType RENDER_TYPE = RenderType.entityTranslucentEmissive(STAR_TEXTURE_LOCATION);
+    private static final RenderType RENDER_TYPE = ModRenderTypes.STAR_TRANSLUCENT_EMISSIVE.apply(STAR_TEXTURE_LOCATION);
 
     public StarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -31,50 +27,52 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
         this.shadowStrength = 0.0F;
     }
 
+    @Override
     public void render(StarEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        float tick = ((float)entity.tickCount + partialTicks) / 2.0F;
+        float tick = ((float) entity.tickCount + partialTicks) / 2.0F;
 
-        // shared position and orientation
         poseStack.translate(0.0F, 0.7F, 0.0F);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
 
         VertexConsumer vertexconsumer = buffer.getBuffer(RENDER_TYPE);
 
-        // first quad
+        // First quad (back layer)
         poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(tick*35));
-        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, LightTexture.FULL_BRIGHT);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(tick * 35.0F));
+        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, 220);
         poseStack.popPose();
 
-       /* // second quad
+        // Second quad (middle layer, slightly closer to camera)
         poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(tick*18));
-        poseStack.scale(.8F, .8F, .8F);
-        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, packedLight);
-        poseStack.popPose();*/
+        poseStack.translate(0.0F, 0.0F, 0.01F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(tick * 18.0F));
+        poseStack.scale(0.8F, 0.8F, 0.8F);
+        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, 235);
+        poseStack.popPose();
 
-     /*   // third quad
+        // Third quad (front core layer)
         poseStack.pushPose();
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-tick*35));
-        poseStack.scale(.65F, .65F, .65F);
-        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, packedLight);
-        poseStack.popPose();*/
+        poseStack.translate(0.0F, 0.0F, 0.02F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-tick * 35.0F));
+        poseStack.scale(0.65F, 0.65F, 0.65F);
+        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, 255);
+        poseStack.popPose();
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private static void renderQuad(VertexConsumer consumer, PoseStack.Pose pose, int red, int green, int blue, int packedLight) {
-        vertex(consumer, pose, -0.5F, -0.5F, 255, 255, 255, 0f, 0f);
-        vertex(consumer, pose, 0.5F, -0.5F, 255, 255, 255, 1f, 0f);
-        vertex(consumer, pose, 0.5F, 0.5F, 255, 255, 255, 1f, 1f);
-        vertex(consumer, pose, -0.5F, 0.5F, 255, 255, 255, 0f, 1f);
+    private static void renderQuad(VertexConsumer consumer, PoseStack.Pose pose, int red, int green, int blue, int alpha) {
+        vertex(consumer, pose, -0.5F, -0.5F, red, green, blue, alpha, 0.0F, 0.0F);
+        vertex(consumer, pose, 0.5F, -0.5F, red, green, blue, alpha, 1.0F, 0.0F);
+        vertex(consumer, pose, 0.5F, 0.5F, red, green, blue, alpha, 1.0F, 1.0F);
+        vertex(consumer, pose, -0.5F, 0.5F, red, green, blue, alpha, 0.0F, 1.0F);
     }
 
     @Override
     public ResourceLocation getTextureLocation(StarEntity entity) {
-        return null;
+        return STAR_TEXTURE_LOCATION;
     }
 
     private static void vertex(
@@ -85,14 +83,16 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
             int red,
             int green,
             int blue,
+            int alpha,
             float u,
             float v
     ) {
         consumer.addVertex(pose, x, y, 0.0F)
-                .setColor(red, green, blue, 128)
+                .setColor(red, green, blue, alpha)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose, 0F, 0F, 1F);
+                // Upward normal prevents view-angle Fresnel fading at low angles
+                .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 }

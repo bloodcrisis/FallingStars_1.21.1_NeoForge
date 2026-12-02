@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
@@ -37,30 +38,56 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
 
         VertexConsumer vertexconsumer = buffer.getBuffer(RENDER_TYPE);
 
-        // First quad (back layer)
+        float hue = (tick * 0.1F) % 1.0F;
+
+        // First quad
         poseStack.pushPose();
+        int[] rgb = hsb2rgb(hue, .35F, 1.0F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(tick * 35.0F));
-        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, 220);
+        renderQuad(vertexconsumer, poseStack.last(), rgb[0], rgb[1], rgb[2], 150);
         poseStack.popPose();
 
-        // Second quad (middle layer, slightly closer to camera)
+        // Second quad
         poseStack.pushPose();
+        int[] rgb2 = hsb2rgb((hue + 0.333F) % 1.0F, .35F, 1.0F);
         poseStack.translate(0.0F, 0.0F, 0.01F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(tick * 18.0F));
         poseStack.scale(0.8F, 0.8F, 0.8F);
-        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, 235);
+        renderQuad(vertexconsumer, poseStack.last(), rgb2[0], rgb2[1], rgb2[2], 150);
         poseStack.popPose();
 
-        // Third quad (front core layer)
+        // Third quad
         poseStack.pushPose();
+        int[] rgb3 = hsb2rgb((hue + 0.666f) % 1.0F, .35F, 1.0F);
         poseStack.translate(0.0F, 0.0F, 0.02F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(-tick * 35.0F));
         poseStack.scale(0.65F, 0.65F, 0.65F);
-        renderQuad(vertexconsumer, poseStack.last(), 255, 255, 255, 255);
+        renderQuad(vertexconsumer, poseStack.last(), rgb3[0], rgb3[1], rgb3[2], 150);
         poseStack.popPose();
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+
+    private static int[] hsb2rgb(float hue, float sat, float lum) {
+        float r = Mth.clamp(Math.abs(((hue * 6.0F + 0.0F) % 6.0F) - 3.0F) - 1.0F, 0.0F, 1.0F);
+        float g = Mth.clamp(Math.abs(((hue * 6.0F + 4.0F) % 6.0F) - 3.0F) - 1.0F, 0.0F, 1.0F);
+        float b = Mth.clamp(Math.abs(((hue * 6.0F + 2.0F) % 6.0F) - 3.0F) - 1.0F, 0.0F, 1.0F);
+
+        r = r * r * (3.0F - 2.0F * r);
+        g = g * g * (3.0F - 2.0F * g);
+        b = b * b * (3.0F - 2.0F * b);
+
+        r = lum * Mth.lerp(sat, 1.0F, r);
+        g = lum * Mth.lerp(sat, 1.0F, g);
+        b = lum * Mth.lerp(sat, 1.0F, b);
+
+        return new int[]{
+                (int) (r * 255.0F),
+                (int) (g * 255.0F),
+                (int) (b * 255.0F)
+        };
     }
 
     private static void renderQuad(VertexConsumer consumer, PoseStack.Pose pose, int red, int green, int blue, int alpha) {
@@ -92,7 +119,6 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(LightTexture.FULL_BRIGHT)
-                // Upward normal prevents view-angle Fresnel fading at low angles
                 .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 }

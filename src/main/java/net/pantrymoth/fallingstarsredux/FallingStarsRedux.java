@@ -5,11 +5,14 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.pantrymoth.fallingstarsredux.block.ModBlocks;
 import net.pantrymoth.fallingstarsredux.entity.ModEntities;
 import net.pantrymoth.fallingstarsredux.entity.client.StarRenderer;
 import net.pantrymoth.fallingstarsredux.item.ModCreativeModeTabs;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
+import net.pantrymoth.fallingstarsredux.particle.ModParticles;
+import net.pantrymoth.fallingstarsredux.particle.StarParticles;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
 import org.slf4j.Logger;
 
@@ -53,6 +56,7 @@ public class FallingStarsRedux {
         ModSounds.register(modEventBus);
 
         ModEntities.register(modEventBus);
+        ModParticles.register(modEventBus);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -94,6 +98,11 @@ public class FallingStarsRedux {
         @SubscribeEvent
         public static void clientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(ModEntities.STAR.get(), StarRenderer :: new);
+        }
+
+        @SubscribeEvent
+        public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(ModParticles.STAR_PARTICLE.get(), StarParticles.Provider :: new);
         }
     }
 }

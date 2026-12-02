@@ -17,12 +17,9 @@ public class ModRenderTypes extends RenderType {
 
     public static final Function<ResourceLocation, RenderType> STAR_TRANSLUCENT_EMISSIVE = Util.memoize(texture -> {
         RenderType.CompositeState state = RenderType.CompositeState.builder()
-                // Routes to gbuffers_spidereyes in Iris for true unlit emissiveness + bloom
                 .setShaderState(RENDERTYPE_EYES_SHADER)
                 .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
-                // Additive or standard translucency; TRANSLUCENT_TRANSPARENCY keeps soft edges
-                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                // COLOR_WRITE prevents the 3 stacked quads from depth-occluding each other
+                .setTransparencyState(LIGHTNING_TRANSPARENCY)
                 .setWriteMaskState(COLOR_WRITE)
                 .setDepthTestState(LEQUAL_DEPTH_TEST)
                 .setCullState(NO_CULL)

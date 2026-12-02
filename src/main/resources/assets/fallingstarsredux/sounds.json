@@ -10,5 +10,11 @@
     "sounds": [
       "fallingstarsredux:star_shard_charge"
     ]
+  },
+  "star": {
+    "subtitles": "sounds.fallingstarsredux.star",
+    "sounds": [
+      "fallingstarsredux:star"
+    ]
   }
 }

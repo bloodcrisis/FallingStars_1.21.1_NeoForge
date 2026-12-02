@@ -12,6 +12,8 @@ public class StarEntity extends Entity {
         super(entityType, level);
     }
 
+
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
 

@@ -16,5 +16,17 @@
     "sounds": [
       "fallingstarsredux:star"
     ]
+  },
+  "star_picked_up": {
+    "subtitles": "sounds.fallingstarsredux.star_picked_up",
+    "sounds": [
+      "fallingstarsredux:star_picked_up"
+    ]
+  },
+  "star_fall": {
+    "subtitles": "sounds.fallingstarsredux.star_fall",
+    "sounds": [
+      "fallingstarsredux:star_fall"
+    ]
   }
 }

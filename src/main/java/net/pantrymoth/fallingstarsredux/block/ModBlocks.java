@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
+import net.pantrymoth.fallingstarsredux.block.custom.StarrySandBlock;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -31,14 +32,13 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE)));
     public static final DeferredBlock<Block> STARRY_SAND = register("starry_sand",
-            () -> new FallingBlock(BlockBehaviour.Properties.of()
+            () -> new StarrySandBlock(BlockBehaviour.Properties.of()
                     .sound(SoundType.SAND))
-            {
-                @Override
-                protected MapCodec<? extends FallingBlock> codec() {
-                    return null;
-                }
-            });
+            );
+    public static final DeferredBlock<Block> RED_STARRY_SAND = register("red_starry_sand",
+            () -> new StarrySandBlock(BlockBehaviour.Properties.of()
+                    .sound(SoundType.SAND))
+            );
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);

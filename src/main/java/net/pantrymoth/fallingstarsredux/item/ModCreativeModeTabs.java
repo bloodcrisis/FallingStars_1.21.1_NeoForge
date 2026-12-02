@@ -31,6 +31,7 @@ public class ModCreativeModeTabs {
                     .title(Component.translatable("creativetab.fallingstarsredux.falling_stars_blocks"))
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModBlocks.STARRY_SAND);
+                        output.accept(ModBlocks.RED_STARRY_SAND);
                         output.accept(ModBlocks.STARSTONE);
                     }).build());
 

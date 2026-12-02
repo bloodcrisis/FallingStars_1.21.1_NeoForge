@@ -1,0 +1,94 @@
+package net.pantrymoth.fallingstarsredux.event;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.pantrymoth.fallingstarsredux.entity.ModEntities;
+import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
+
+@EventBusSubscriber(modid = "fallingstarsredux")
+public class StarSpawner {
+
+    private static final double BASE_SPAWN_CHANCE = 0.05;
+    private static final int CHECK_INTERVAL_TICKS = 1200;
+    private static final double MIN_SPAWN_DISTANCE = 16.0;
+    private static final double MAX_SPAWN_DISTANCE = 64.0;
+    private static final double MIN_RESPAWN_BONUS_DIST = 100.0;
+    private static final double MAX_RESPAWN_BONUS_DIST = 1000.0;
+    private static final double MAX_RESPAWN_BONUS_MULT = 0.15;
+    private static final double SPAWN_HEIGHT_OFFSET = 60.0;
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+
+        if (level.dimension() != Level.OVERWORLD || level.getGameTime() % CHECK_INTERVAL_TICKS != 0) {
+            return;
+        }
+
+        long timeOfDay = level.getDayTime() % 24000L;
+        if (timeOfDay < 14000L || timeOfDay > 20000L) {
+            return;
+        }
+
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+
+            if (!level.canSeeSky(player.blockPosition())) {
+                continue;
+            }
+
+            double effectiveChance = calculateSpawnChance(level, player);
+
+            if (level.random.nextDouble() < effectiveChance) {
+                spawnStarNearPlayer(level, player);
+            }
+        }
+    }
+
+    private static double calculateSpawnChance(ServerLevel level, ServerPlayer player) {
+        BlockPos respawnPos = player.getRespawnPosition();
+        ResourceKey<Level> respawnDim = player.getRespawnDimension();
+
+        if (respawnPos == null || respawnDim != level.dimension()) {
+            respawnPos = level.getSharedSpawnPos();
+        }
+
+        double distFromHome = Math.sqrt(player.blockPosition().distSqr(respawnPos));
+
+        double range = MAX_RESPAWN_BONUS_DIST - MIN_RESPAWN_BONUS_DIST;
+        double factor = range > 0
+                ? Mth.clamp((distFromHome - MIN_RESPAWN_BONUS_DIST) / range, 0.0, 1.0)
+                : 0.0;
+
+        double multiplier = 1.0 + (factor * MAX_RESPAWN_BONUS_MULT);
+        return BASE_SPAWN_CHANCE * multiplier;
+    }
+
+    private static void spawnStarNearPlayer(ServerLevel level, ServerPlayer player) {
+        RandomSource random = level.random;
+
+        double angle = random.nextDouble() * Math.PI * 2.0;
+        double distance = Mth.lerp(random.nextDouble(), MIN_SPAWN_DISTANCE, MAX_SPAWN_DISTANCE);
+
+        double spawnX = player.getX() + Math.cos(angle) * distance;
+        double spawnZ = player.getZ() + Math.sin(angle) * distance;
+        double spawnY = Math.min(player.getY() + SPAWN_HEIGHT_OFFSET, level.getMaxBuildHeight() - 5);
+
+        StarEntity star = new StarEntity(ModEntities.STAR.get(), level);
+        star.setPos(spawnX, spawnY, spawnZ);
+
+        level.addFreshEntity(star);
+    }
+}

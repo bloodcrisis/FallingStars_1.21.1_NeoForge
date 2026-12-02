@@ -17,7 +17,9 @@ public class ModSounds {
     public static final Supplier<SoundEvent> STAR_SHARD_USE = registerSoundEvent("star_shard_use");
     public static final Supplier<SoundEvent> STAR_SHARD_CHARGE = registerSoundEvent("star_shard_charge");
     public static final Supplier<SoundEvent> CHARGE_FAIL = registerSoundEvent("charge_fail");
+    public static final Supplier<SoundEvent> STAR = registerSoundEvent("star");
     public static final Supplier<SoundEvent> STAR_PICKED_UP = registerSoundEvent("star_picked_up");
+    public static final Supplier<SoundEvent> STAR_FALL = registerSoundEvent("star_fall");
 
 
 

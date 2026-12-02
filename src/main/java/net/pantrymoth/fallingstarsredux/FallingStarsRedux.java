@@ -82,8 +82,12 @@ public class FallingStarsRedux {
 
         if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
             event.accept(ModBlocks.STARSTONE);
-        }if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
+        }
+        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
             event.accept(ModBlocks.STARRY_SAND);
+        }
+        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
+            event.accept(ModBlocks.RED_STARRY_SAND);
         }
     }
 

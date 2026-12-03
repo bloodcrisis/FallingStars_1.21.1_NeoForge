@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "fallingstarsredux:starstone"
+    "fallingstarsredux:starstone",
+    "fallingstarsredux:star_glass"
   ]
 }

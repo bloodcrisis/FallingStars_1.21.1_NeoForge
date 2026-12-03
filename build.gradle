@@ -27,7 +27,30 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    maven {
+        url "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+dependencies {
+    // Example for Jade 1.21.1 NeoForge (replace file ID with your exact MC version)
+    compileOnly "curse.maven:jade-324717:7428884"
+    runtimeOnly "curse.maven:jade-324717:7428884"
+    compileOnly "maven.modrinth:biomes-o-plenty:xrGuQK0E"
 }
 
 base {

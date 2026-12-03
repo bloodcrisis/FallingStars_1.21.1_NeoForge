@@ -16,19 +16,19 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.pantrymoth.fallingstarsredux.Config;
 import net.pantrymoth.fallingstarsredux.entity.ModEntities;
 import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
+import net.minecraft.world.level.GameRules;
+
 
 @EventBusSubscriber(modid = "fallingstarsredux")
 public class StarSpawner {
 
-    private static final double BASE_SPAWN_CHANCE = 0.1;
+    private static final double BASE_SPAWN_CHANCE = 0.09;
     private static final int CHECK_INTERVAL_TICKS = 1200;
     private static final double MIN_SPAWN_DISTANCE = 64;
     private static final double MAX_SPAWN_DISTANCE = 180;
-    private static final double MIN_RESPAWN_BONUS_DIST = 100.0;
-    private static final double MAX_RESPAWN_BONUS_DIST = 1000.0;
-    private static final double MAX_RESPAWN_BONUS_MULT = 0.15;
     private static final double SPAWN_HEIGHT_OFFSET = 180;
 
     private static final int MAX_SPAWN_ATTEMPTS = 10;
@@ -89,6 +89,13 @@ public class StarSpawner {
     }
 
     private static double calculateSpawnChance(ServerLevel level, ServerPlayer player) {
+        // Read percentage from the gamerule (e.g., 10 -> 0.10)
+        int rulePercent = level.getGameRules().getInt(STAR_SPAWN_CHANCE);
+        if (rulePercent <= 0) {
+            return 0.0;
+        }
+        double baseChance = rulePercent / 100.0;
+
         BlockPos respawnPos = player.getRespawnPosition();
         ResourceKey<Level> respawnDim = player.getRespawnDimension();
 
@@ -98,14 +105,20 @@ public class StarSpawner {
 
         double distFromHome = Math.sqrt(player.blockPosition().distSqr(respawnPos));
 
-        double range = MAX_RESPAWN_BONUS_DIST - MIN_RESPAWN_BONUS_DIST;
-        double factor = range > 0
-                ? Mth.clamp((distFromHome - MIN_RESPAWN_BONUS_DIST) / range, 0.0, 1.0)
-                : 0.0;
+        double minDist = Config.MIN_RESPAWN_BONUS_DIST.get();
+        double maxDist = Config.MAX_RESPAWN_BONUS_DIST.get();
+        double maxMult = Config.MAX_RESPAWN_BONUS_MULT.get();
 
-        double multiplier = 1.0 + (factor * MAX_RESPAWN_BONUS_MULT);
-        return BASE_SPAWN_CHANCE * multiplier;
+        double range = maxDist - minDist;
+        double factor = range > 0
+                ? Mth.clamp((distFromHome - minDist) / range, 0.0, 1.0)
+                : (distFromHome >= minDist ? 1.0 : 0.0);
+
+        double multiplier = 1.0 + (factor * maxMult);
+        return baseChance * multiplier;
     }
+
+
 
     private static void spawnStarNearPlayer(ServerLevel level, ServerPlayer player) {
         RandomSource random = level.random;
@@ -138,4 +151,13 @@ public class StarSpawner {
         FluidState fluidState = level.getFluidState(surfacePos);
         return fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA);
     }
+
+    public static final GameRules.Key<GameRules.IntegerValue> STAR_SPAWN_CHANCE =
+            GameRules.register(
+                    "starSpawnChance",
+                    GameRules.Category.SPAWNING,
+                    GameRules.IntegerValue.create(10)
+
+            );
+
 }

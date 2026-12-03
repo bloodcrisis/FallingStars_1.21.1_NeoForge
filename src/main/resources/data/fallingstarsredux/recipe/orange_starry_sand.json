@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "fallingstarsredux:star_dust"
+    },
+    {
+      "item": "biomesoplenty:orange_sand"
+    }
+  ],
+  "result": {
+    "id": "fallingstarsredux:orange_starry_sand",
+    "count": 1
+  }
+}

@@ -4,9 +4,45 @@
   "item.fallingstarsredux.star_dust": "Star Dust",
 
   "block.fallingstarsredux.starstone": "Starstone",
+  "block.fallingstarsredux.star_glass": "Star Glass",
   "block.fallingstarsredux.starry_sand": "Starry Sand",
   "block.fallingstarsredux.red_starry_sand": "Red Starry Sand",
+  "block.fallingstarsredux.white_starry_sand": "White Starry Sand",
+  "block.fallingstarsredux.black_starry_sand": "Black Starry Sand",
+  "block.fallingstarsredux.orange_starry_sand": "Orange Starry Sand",
 
   "creativetab.fallingstarsredux.falling_stars_items": "Falling Stars Items",
-  "creativetab.fallingstarsredux.falling_stars_blocks": "Falling Stars Blocks"
+  "creativetab.fallingstarsredux.falling_stars_blocks": "Falling Stars Blocks",
+
+  "gamerule.starSpawnChance": "Falling Star Spawn Chance (%)",
+  "gamerule.starSpawnChance.description": "Percentage chance each minute for a falling star to spawn.",
+
+  "config.jade.plugin_fallingstarsredux.starstone_charges": "Starstone Charges",
+
+  "fallingstarsredux.configuration.title": "Moth's Falling Stars Config",
+  "fallingstarsredux.configuration.section.fallingstarsredux.common.toml": "General Settings",
+  "fallingstarsredux.configuration.section.fallingstarsredux.common.toml.title": "General Settings",
+  "fallingstarsredux.configuration.starstoneMaxCharges": "Starstone Max Charges",
+  "fallingstarsredux.configuration.starstoneMaxCharges.tooltip": "Maximum charges for Starstone (1 to 600). Set to -1 to disable charges entirely.",
+
+  "fallingstarsredux.configuration.starstoneDamagePerSecond": "Starstone Damage Per Second",
+  "fallingstarsredux.configuration.starstoneDamagePerSecond.tooltip": "Damage dealt per second to nearby hostile mobs.",
+
+  "fallingstarsredux.configuration.starstoneDropExp": "Starstone Mobs Drop XP",
+  "fallingstarsredux.configuration.starstoneDropExp.tooltip": "Whether mobs killed by Starstone drop experience.",
+
+  "fallingstarsredux.configuration.starstoneDropLoot": "Starstone Mobs Drop Loot",
+  "fallingstarsredux.configuration.starstoneDropLoot.tooltip": "Whether mobs killed by Starstone drop loot.",
+
+  "fallingstarsredux.configuration.minRespawnBonusDist": "Far From Home Bonus Start Distance",
+  "fallingstarsredux.configuration.minRespawnBonusDist.tooltip": "Minimum distance in blocks from a player's respawn point before star spawn chance begins increasing.",
+
+  "fallingstarsredux.configuration.maxRespawnBonusDist": "Far From Home Bonus Max Distance",
+  "fallingstarsredux.configuration.maxRespawnBonusDist.tooltip": "Maximum distance in blocks from a player's respawn point where the star spawn bonus reaches its cap.",
+
+  "fallingstarsredux.configuration.maxRespawnBonusMult": "Far From Home Bonus Multiplier",
+  "fallingstarsredux.configuration.maxRespawnBonusMult.tooltip": "Maximum bonus multiplier added to star spawn chance at max distance (e.g., 0.15 = +15% bonus).",
+
+  "fallingstarsredux.configuration.starDecayTime": "Star Decay Time",
+  "fallingstarsredux.configuration.starDecayTime.tooltip": "Time in ticks before a landed star expires and breaks (20 ticks = 1 second)."
 }

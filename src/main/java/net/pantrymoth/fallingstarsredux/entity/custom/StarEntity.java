@@ -3,17 +3,23 @@ package net.pantrymoth.fallingstarsredux.entity.custom;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,33 +29,27 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.pantrymoth.fallingstarsredux.block.ModBlocks;
-import net.pantrymoth.fallingstarsredux.entity.client.sound.StarFallSoundInstance;
-import net.pantrymoth.fallingstarsredux.entity.client.sound.StarSoundInstance;
-import net.pantrymoth.fallingstarsredux.item.ModItems;
-import net.pantrymoth.fallingstarsredux.particle.ModParticles;
-import net.pantrymoth.fallingstarsredux.sound.ModSounds;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import java.util.List;
-
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.pantrymoth.fallingstarsredux.Config;
+import net.pantrymoth.fallingstarsredux.block.ModBlocks;
+import net.pantrymoth.fallingstarsredux.entity.client.sound.StarFallSoundInstance;
+import net.pantrymoth.fallingstarsredux.entity.client.sound.StarSoundInstance;
+import net.pantrymoth.fallingstarsredux.particle.ModParticles;
+import net.pantrymoth.fallingstarsredux.sound.ModSounds;
+import net.pantrymoth.fallingstarsredux.util.SandConversionRegistry;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
 public class StarEntity extends Entity {
     private static final int SOUND_REPLAY_DELAY = 24;
-    private static final int EXPIRATION_TIME = 600;
     private static final int TRAIL_SHRINK_TICKS = 3;
 
     private static final ResourceKey<LootTable> STAR_CAUGHT_LOOT = ResourceKey.create(
@@ -61,10 +61,14 @@ public class StarEntity extends Entity {
             ResourceLocation.fromNamespaceAndPath("fallingstarsredux", "entities/star_expired")
     );
 
-    private static final Map<Block, Supplier<? extends Block>> SAND_CONVERSION_MAP = Map.of(
-            Blocks.SAND, ModBlocks.STARRY_SAND,
-            Blocks.RED_SAND, ModBlocks.RED_STARRY_SAND
+    private static final Map<ResourceLocation, Supplier<? extends Block>> SAND_CONVERSION_MAP = Map.of(
+            ResourceLocation.withDefaultNamespace("sand"), ModBlocks.STARRY_SAND,
+            ResourceLocation.withDefaultNamespace("red_sand"), ModBlocks.RED_STARRY_SAND,
+            ResourceLocation.fromNamespaceAndPath("biomesoplenty", "white_sand"), () -> ModBlocks.WHITE_STARRY_SAND.get(),
+            ResourceLocation.fromNamespaceAndPath("biomesoplenty", "black_sand"), () -> ModBlocks.BLACK_STARRY_SAND.get(),
+            ResourceLocation.fromNamespaceAndPath("biomesoplenty", "orange_sand"), () -> ModBlocks.ORANGE_STARRY_SAND.get()
     );
+
 
     private static final EntityDataAccessor<Boolean> DATA_HAS_LANDED = SynchedEntityData.defineId(StarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_GROUND_TICKS = SynchedEntityData.defineId(StarEntity.class, EntityDataSerializers.INT);
@@ -77,6 +81,10 @@ public class StarEntity extends Entity {
 
     public StarEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
+    }
+
+    private static int getExpirationTime() {
+        return Config.SPEC.isLoaded() ? Config.STAR_DECAY_TIME.get() : 600;
     }
 
     @Override
@@ -114,7 +122,7 @@ public class StarEntity extends Entity {
             if (this.hasLanded()) {
                 int currentGroundTicks = this.getGroundTicks() + 1;
                 this.setGroundTicks(currentGroundTicks);
-                if (currentGroundTicks >= EXPIRATION_TIME) {
+                if (currentGroundTicks >= getExpirationTime()) {
                     this.onTimerExpired();
                 }
             }
@@ -181,12 +189,13 @@ public class StarEntity extends Entity {
         if (!this.hasLanded()) {
             return 1.0F;
         }
+        int expirationTime = getExpirationTime();
         float interpolatedTicks = Mth.lerp(partialTicks, (float) this.prevGroundTicks, (float) this.getGroundTicks());
-        float shrinkStart = EXPIRATION_TIME * 0.5F;
+        float shrinkStart = expirationTime * 0.5F;
         if (interpolatedTicks <= shrinkStart) {
             return 1.0F;
         }
-        float progress = Mth.clamp((interpolatedTicks - shrinkStart) / (EXPIRATION_TIME - shrinkStart), 0.0F, 1.0F);
+        float progress = Mth.clamp((interpolatedTicks - shrinkStart) / (expirationTime - shrinkStart), 0.0F, 1.0F);
         return Mth.lerp(progress, 1.0F, 0.1F);
     }
 
@@ -197,7 +206,6 @@ public class StarEntity extends Entity {
                 .withParameter(LootContextParams.THIS_ENTITY, player != null ? player : this);
         return lootTable.getRandomItems(builder.create(LootContextParamSets.GIFT));
     }
-
 
     @Override
     public void playerTouch(Player player) {
@@ -233,7 +241,6 @@ public class StarEntity extends Entity {
         this.discard();
     }
 
-
     protected void onLanded() {
         this.convertSurfaceSand();
         this.placeLandingLight();
@@ -253,18 +260,15 @@ public class StarEntity extends Entity {
         BlockPos targetPos = this.blockPosition();
         BlockState existingState = this.level().getBlockState(targetPos);
 
-        if (existingState.canBeReplaced()) {
-            boolean isWater = existingState.getFluidState().is(Fluids.WATER);
+        if (existingState.canBeReplaced()) {boolean isWater = existingState.getFluidState().is(Fluids.WATER);
             BlockState lightState = Blocks.LIGHT.defaultBlockState()
                     .setValue(LightBlock.LEVEL, 15)
                     .setValue(LightBlock.WATERLOGGED, isWater);
-
             if (this.level().setBlockAndUpdate(targetPos, lightState)) {
                 this.placedLightPos = targetPos.immutable();
             }
         }
     }
-
     private void removeLandingLight() {
         if (this.placedLightPos != null) {
             BlockState currentState = this.level().getBlockState(this.placedLightPos);
@@ -311,20 +315,24 @@ public class StarEntity extends Entity {
                     }
 
                     BlockState currentState = this.level().getBlockState(targetPos);
-                    Supplier<? extends Block> targetBlock = SAND_CONVERSION_MAP.get(currentState.getBlock());
-                    if (targetBlock != null) {
-                        this.level().setBlockAndUpdate(targetPos, targetBlock.get().defaultBlockState());
+                    BlockState convertedState = SandConversionRegistry.getConvertedState(currentState);
+                    if (convertedState != null) {
+                        this.level().setBlockAndUpdate(targetPos, convertedState);
                         break;
                     }
                 }
             }
         }
     }
+
+
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_HAS_LANDED, false);
         builder.define(DATA_GROUND_TICKS, 0);
     }
+
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         this.setHasLanded(compound.getBoolean("HasLanded"));
@@ -336,6 +344,7 @@ public class StarEntity extends Entity {
                     .ifPresent(pos -> this.placedLightPos = pos);
         }
     }
+
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         compound.putBoolean("HasLanded", this.hasLanded());
@@ -351,13 +360,13 @@ public class StarEntity extends Entity {
                     new StarSoundInstance(entity, ModSounds.STAR.get())
             );
         }
-
         private static void playStarFallSound(StarEntity entity) {
             Minecraft.getInstance().getSoundManager().play(
                     new StarFallSoundInstance(entity, ModSounds.STAR_FALL.get())
             );
         }
     }
+
     private static class ClientParticleHelper {
         private static void spawnLandingBurst(StarEntity entity) {
             Minecraft mc = Minecraft.getInstance();

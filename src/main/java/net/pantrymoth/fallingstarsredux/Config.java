@@ -1,36 +1,43 @@
 package net.pantrymoth.fallingstarsredux;
 
-import java.util.List;
-
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-// An example config class. This is not required, but it's a good idea to have one to keep your config organized.
-// Demonstrates how to use Neo's config APIs
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ModConfigSpec.BooleanValue LOG_DIRT_BLOCK = BUILDER
-            .comment("Whether to log the dirt block on common setup")
-            .define("logDirtBlock", true);
+    public static final ModConfigSpec.IntValue STARSTONE_MAX_CHARGES = BUILDER
+            .comment("Maximum charges for Starstone (1 to 600). Set to -1 to disable charges entirely (infinite power).")
+            .defineInRange("starstoneMaxCharges", 300, -1, 600);
 
-    public static final ModConfigSpec.IntValue MAGIC_NUMBER = BUILDER
-            .comment("A magic number")
-            .defineInRange("magicNumber", 42, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue STARSTONE_DAMAGE = BUILDER
+            .comment("Damage dealt per second to nearby hostile mobs.")
+            .defineInRange("starstoneDamagePerSecond", 7.0, 0.0, 1000.0);
 
-    public static final ModConfigSpec.ConfigValue<String> MAGIC_NUMBER_INTRODUCTION = BUILDER
-            .comment("What you want the introduction message to be for the magic number")
-            .define("magicNumberIntroduction", "The magic number is... ");
+    public static final ModConfigSpec.BooleanValue STARSTONE_DROP_EXP = BUILDER
+            .comment("Whether mobs killed by Starstone drop experience.")
+            .define("starstoneDropExp", false);
 
-    // a list of strings that are treated as resource locations for items
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_STRINGS = BUILDER
-            .comment("A list of items to log on common setup.")
-            .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), () -> "", Config::validateItemName);
+    public static final ModConfigSpec.BooleanValue STARSTONE_DROP_LOOT = BUILDER
+            .comment("Whether mobs killed by Starstone drop loot.")
+            .define("starstoneDropLoot", false);
 
-    static final ModConfigSpec SPEC = BUILDER.build();
+    public static final ModConfigSpec.DoubleValue MIN_RESPAWN_BONUS_DIST = BUILDER
+            .comment("Minimum distance (in blocks) from a player's respawn point before star spawn chance begins increasing.")
+            .defineInRange("minRespawnBonusDist", 100.0, 0.0, 100000.0);
 
-    private static boolean validateItemName(final Object obj) {
-        return obj instanceof String itemName && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(itemName));
-    }
+    public static final ModConfigSpec.DoubleValue MAX_RESPAWN_BONUS_DIST = BUILDER
+            .comment("Maximum distance (in blocks) from a player's respawn point where the star spawn bonus reaches its cap.")
+            .defineInRange("maxRespawnBonusDist", 1000.0, 0.0, 100000.0);
+
+    public static final ModConfigSpec.DoubleValue MAX_RESPAWN_BONUS_MULT = BUILDER
+            .comment("Maximum bonus multiplier added to star spawn chance at max distance (e.g., 0.15 = +15% bonus).")
+            .defineInRange("maxRespawnBonusMult", 0.15, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue STAR_DECAY_TIME = BUILDER
+            .comment("Time in ticks before a landed star expires and breaks (20 ticks = 1 second). Default: 600 (30 seconds).")
+            .defineInRange("starDecayTime", 600, 1, 72000);
+
+
+
+    public static final ModConfigSpec SPEC = BUILDER.build();
 }

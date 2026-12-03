@@ -14,6 +14,7 @@ import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.pantrymoth.fallingstarsredux.particle.ModParticles;
 import net.pantrymoth.fallingstarsredux.particle.StarParticles;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
+import net.pantrymoth.fallingstarsredux.util.ModTags;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -48,6 +49,7 @@ public class FallingStarsRedux {
 
         ModEntities.register(modEventBus);
         ModParticles.register(modEventBus);
+        ModTags.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -68,15 +70,19 @@ public class FallingStarsRedux {
             event.accept(ModItems.INFUSED_STAR_SHARD);
         }
 
-        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
+        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(ModBlocks.STARSTONE);
-        }
-        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
+            event.accept(ModBlocks.STAR_GLASS);
             event.accept(ModBlocks.STARRY_SAND);
-        }
-        if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS){
             event.accept(ModBlocks.RED_STARRY_SAND);
+            if (ModBlocks.WHITE_STARRY_SAND != null) {
+                event.accept(ModBlocks.WHITE_STARRY_SAND);
+                event.accept(ModBlocks.BLACK_STARRY_SAND);
+                event.accept(ModBlocks.ORANGE_STARRY_SAND);
+            }
         }
+
+
     }
 
     @SubscribeEvent

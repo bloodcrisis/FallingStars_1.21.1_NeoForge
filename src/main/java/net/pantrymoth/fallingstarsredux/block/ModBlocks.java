@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
@@ -32,14 +33,40 @@ public class ModBlocks {
                     .lightLevel(p_50872_ -> 15)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE)));
+    public static final DeferredBlock<Block> STAR_GLASS = register("star_glass",
+            () -> new StarstoneBlock(BlockBehaviour.Properties.of()
+                    .strength(4f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.GLASS)));
     public static final DeferredBlock<Block> STARRY_SAND = register("starry_sand",
             () -> new StarrySandBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5f)
                     .sound(SoundType.SAND))
             );
     public static final DeferredBlock<Block> RED_STARRY_SAND = register("red_starry_sand",
             () -> new StarrySandBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5f)
                     .sound(SoundType.SAND))
             );
+    public static final DeferredBlock<Block> WHITE_STARRY_SAND = ModList.get().isLoaded("biomesoplenty")
+            ? register("white_starry_sand",
+            () -> new StarrySandBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5f)
+                    .sound(SoundType.SAND)))
+            : null;
+    public static final DeferredBlock<Block> BLACK_STARRY_SAND = ModList.get().isLoaded("biomesoplenty")
+            ? register("black_starry_sand",
+            () -> new StarrySandBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5f)
+                    .sound(SoundType.SAND)))
+            : null;
+    public static final DeferredBlock<Block> ORANGE_STARRY_SAND = ModList.get().isLoaded("biomesoplenty")
+            ? register("orange_starry_sand",
+            () -> new StarrySandBlock(BlockBehaviour.Properties.of()
+                    .strength(0.5f)
+                    .sound(SoundType.SAND)))
+            : null;
+
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);

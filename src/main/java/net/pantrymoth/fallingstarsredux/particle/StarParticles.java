@@ -30,7 +30,7 @@ public class StarParticles extends TextureSheetParticle {
         this.rCol = 1.0F;
         this.gCol = 0.8F;
         this.bCol = 0.5F;
-        this.alpha = 0.0F; // Start completely transparent
+        this.alpha = 0.0F;
     }
 
     @Override
@@ -54,7 +54,7 @@ public class StarParticles extends TextureSheetParticle {
 
     @Override
     protected int getLightColor(float partialTick) {
-        return LightTexture.FULL_BRIGHT; // 15 block light + 15 sky light (0x00F000F0)
+        return LightTexture.FULL_BRIGHT;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {

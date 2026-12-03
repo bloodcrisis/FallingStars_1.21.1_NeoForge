@@ -38,10 +38,10 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
     }
 
 
-    private static final double SCALE_START_DIST = 32.0;  // Distance (blocks) where upscaling begins
-    private static final double SCALE_MAX_DIST = 256.0;   // Distance (blocks) where upscaling caps
-    private static final float MAX_DISTANCE_SCALE = 5.0F; // Max visual size multiplier on the horizon
-    private static final float SPAWN_GROW_TICKS = 10.0F;  // 0.5 seconds * 20 ticks/second
+    private static final double SCALE_START_DIST = 32.0;
+    private static final double SCALE_MAX_DIST = 256.0;
+    private static final float MAX_DISTANCE_SCALE = 5.0F;
+    private static final float SPAWN_GROW_TICKS = 10.0F;
 
     @Override
     public void render(StarEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {

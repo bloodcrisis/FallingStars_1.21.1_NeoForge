@@ -41,16 +41,15 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
     private static final double SCALE_START_DIST = 32.0;  // Distance (blocks) where upscaling begins
     private static final double SCALE_MAX_DIST = 256.0;   // Distance (blocks) where upscaling caps
     private static final float MAX_DISTANCE_SCALE = 5.0F; // Max visual size multiplier on the horizon
+    private static final float SPAWN_GROW_TICKS = 10.0F;  // 0.5 seconds * 20 ticks/second
 
     @Override
     public void render(StarEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        float tick = ((float) entity.tickCount + partialTicks) / 2.0F;
-
-        // Move to the shared center point for all 4 quads
+        float elapsedTicks = (float) entity.tickCount + partialTicks;
+        float tick = elapsedTicks / 2.0F;
         poseStack.translate(0.0F, 0.7F, 0.0F);
-
-        // Scale up smoothly when far away so the star stays visible on the horizon
+        float spawnScale = Mth.clamp(elapsedTicks / SPAWN_GROW_TICKS, 0.0F, 1.0F);
         Vec3 camPos = this.entityRenderDispatcher.camera.getPosition();
         double distance = camPos.distanceTo(entity.position());
         float distFactor = (float) Mth.clamp(
@@ -58,10 +57,11 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
                 0.0,
                 1.0
         );
-        float distanceScale = Mth.lerp(distFactor, 1.0F, MAX_DISTANCE_SCALE);
-        poseStack.scale(distanceScale, distanceScale, distanceScale);
+        float expirationScale = entity.getExpirationScale(partialTicks);
+        float finalScale = Mth.lerp(distFactor, 1.0F, MAX_DISTANCE_SCALE) * spawnScale * expirationScale;
 
-        // --- PART 1: Full Camera-Facing Star Quads ---
+        poseStack.scale(finalScale, finalScale, finalScale);
+
         poseStack.pushPose();
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
 
@@ -93,26 +93,22 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
         renderStarQuad(vertexconsumer, poseStack.last(), rgb3[0], rgb3[1], rgb3[2], 150);
         poseStack.popPose();
 
-        poseStack.popPose(); // End full camera orientation
+        poseStack.popPose();
 
-        // --- PART 2: Vertical-Locked, 180-Rotated Trail Quad ---
+        // Trail quad
         float trailScale = entity.getTrailScale(partialTicks);
         if (trailScale > 0.0F) {
             poseStack.pushPose();
             VertexConsumer trailConsumer = buffer.getBuffer(TRAIL_RENDER_TYPE);
 
-            // Lock vertical axis: only rotate around Y to face the camera horizontally
             float cameraYaw = this.entityRenderDispatcher.camera.getYRot();
             poseStack.mulPose(Axis.YP.rotationDegrees(-cameraYaw));
 
-            // Flip 180 degrees around the Z-axis
             poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
             poseStack.scale(1.0F, 10.0F * trailScale, 1.0F);
 
-            // Shift by -0.5F so the opposite end sits at the center
             poseStack.translate(0.0F, -0.5F, -0.03F);
 
-            // Apply the same HSB-to-RGB color cycling as the first star quad
             renderTrailQuad(trailConsumer, poseStack.last(), rgb[0], rgb[1], rgb[2], 150);
             poseStack.popPose();
         }

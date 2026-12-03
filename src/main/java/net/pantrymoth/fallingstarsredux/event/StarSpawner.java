@@ -4,9 +4,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -16,14 +22,17 @@ import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
 @EventBusSubscriber(modid = "fallingstarsredux")
 public class StarSpawner {
 
-    private static final double BASE_SPAWN_CHANCE = 0.05;
+    private static final double BASE_SPAWN_CHANCE = 0.1;
     private static final int CHECK_INTERVAL_TICKS = 1200;
-    private static final double MIN_SPAWN_DISTANCE = 16.0;
-    private static final double MAX_SPAWN_DISTANCE = 64.0;
+    private static final double MIN_SPAWN_DISTANCE = 64;
+    private static final double MAX_SPAWN_DISTANCE = 180;
     private static final double MIN_RESPAWN_BONUS_DIST = 100.0;
     private static final double MAX_RESPAWN_BONUS_DIST = 1000.0;
     private static final double MAX_RESPAWN_BONUS_MULT = 0.15;
-    private static final double SPAWN_HEIGHT_OFFSET = 60.0;
+    private static final double SPAWN_HEIGHT_OFFSET = 180;
+
+    private static final int MAX_SPAWN_ATTEMPTS = 10;
+    private static final double TERMINAL_VELOCITY_Y = -1.96;
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
@@ -45,7 +54,7 @@ public class StarSpawner {
                 continue;
             }
 
-            if (!level.canSeeSky(player.blockPosition())) {
+            if (!isPlayerOutside(level, player.blockPosition())) {
                 continue;
             }
 
@@ -55,6 +64,28 @@ public class StarSpawner {
                 spawnStarNearPlayer(level, player);
             }
         }
+    }
+
+    private static boolean isPlayerOutside(ServerLevel level, BlockPos playerPos) {
+        if (level.canSeeSky(playerPos)) {
+            return true;
+        }
+
+        int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, playerPos.getX(), playerPos.getZ());
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(playerPos.getX(), playerPos.getY(), playerPos.getZ());
+
+        for (int y = playerPos.getY(); y < surfaceY; y++) {
+            cursor.setY(y);
+            BlockState state = level.getBlockState(cursor);
+
+            if (state.isAir() || state.is(BlockTags.LEAVES) || !state.canOcclude()) {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     private static double calculateSpawnChance(ServerLevel level, ServerPlayer player) {
@@ -79,16 +110,32 @@ public class StarSpawner {
     private static void spawnStarNearPlayer(ServerLevel level, ServerPlayer player) {
         RandomSource random = level.random;
 
-        double angle = random.nextDouble() * Math.PI * 2.0;
-        double distance = Mth.lerp(random.nextDouble(), MIN_SPAWN_DISTANCE, MAX_SPAWN_DISTANCE);
+        for (int attempt = 0; attempt < MAX_SPAWN_ATTEMPTS; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double distance = Mth.lerp(random.nextDouble(), MIN_SPAWN_DISTANCE, MAX_SPAWN_DISTANCE);
 
-        double spawnX = player.getX() + Math.cos(angle) * distance;
-        double spawnZ = player.getZ() + Math.sin(angle) * distance;
-        double spawnY = Math.min(player.getY() + SPAWN_HEIGHT_OFFSET, level.getMaxBuildHeight() - 5);
+            double spawnX = player.getX() + Math.cos(angle) * distance;
+            double spawnZ = player.getZ() + Math.sin(angle) * distance;
 
-        StarEntity star = new StarEntity(ModEntities.STAR.get(), level);
-        star.setPos(spawnX, spawnY, spawnZ);
+            if (isOverLiquid(level, Mth.floor(spawnX), Mth.floor(spawnZ))) {
+                continue;
+            }
 
-        level.addFreshEntity(star);
+            double spawnY = Math.min(player.getY() + SPAWN_HEIGHT_OFFSET, level.getMaxBuildHeight() - 5);
+
+            StarEntity star = new StarEntity(ModEntities.STAR.get(), level);
+            star.setPos(spawnX, spawnY, spawnZ);
+            star.setDeltaMovement(new Vec3(0.0, TERMINAL_VELOCITY_Y, 0.0));
+
+            level.addFreshEntity(star);
+            return;
+        }
+    }
+
+    private static boolean isOverLiquid(ServerLevel level, int x, int z) {
+        int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+        BlockPos surfacePos = new BlockPos(x, surfaceY, z);
+        FluidState fluidState = level.getFluidState(surfacePos);
+        return fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA);
     }
 }

@@ -20,10 +20,9 @@ public class ModSounds {
     public static final Supplier<SoundEvent> STAR = registerSoundEvent("star");
     public static final Supplier<SoundEvent> STAR_PICKED_UP = registerSoundEvent("star_picked_up");
     public static final Supplier<SoundEvent> STAR_FALL = registerSoundEvent("star_fall");
-
-
-
-
+    public static final Supplier<SoundEvent> STAR_BREAK = registerSoundEvent("star_break");
+    public static final Supplier<SoundEvent> STARLIGHT = registerSoundEvent("starlight");
+    public static final Supplier<SoundEvent> STAR_DAMAGE = registerSoundEvent("star_damage");
 
     private static Supplier<SoundEvent> registerSoundEvent(String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(FallingStarsRedux.MOD_ID, name);

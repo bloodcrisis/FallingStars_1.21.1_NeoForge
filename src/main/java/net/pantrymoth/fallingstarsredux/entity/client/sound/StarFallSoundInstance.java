@@ -25,7 +25,6 @@ public class StarFallSoundInstance extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        // Stop early if the star is removed/discarded before the audio finishes
         if (this.star.isRemoved()) {
             this.stop();
             return;
@@ -43,7 +42,6 @@ public class StarFallSoundInstance extends AbstractTickableSoundInstance {
         Vec3 starPos = this.star.position();
         Vec3 toStar = starPos.subtract(playerEyePos);
 
-        // Normalize direction and place the sound 4 blocks away toward the star
         Vec3 direction = toStar.lengthSqr() > 1.0E-6 ? toStar.normalize() : new Vec3(0, 1, 0);
         Vec3 soundPos = playerEyePos.add(direction.scale(OFFSET_DISTANCE));
 

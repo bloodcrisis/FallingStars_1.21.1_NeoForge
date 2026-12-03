@@ -12,7 +12,7 @@ public class StarSoundInstance extends AbstractTickableSoundInstance {
     public StarSoundInstance(StarEntity star, SoundEvent soundEvent) {
         super(soundEvent, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
         this.star = star;
-        this.looping = false; // Each play finishes naturally while the next one overlaps it
+        this.looping = false;
         this.delay = 0;
         this.volume = 1.0F;
         this.pitch = 1.0F;

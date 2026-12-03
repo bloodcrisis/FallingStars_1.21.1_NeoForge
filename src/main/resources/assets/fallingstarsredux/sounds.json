@@ -23,6 +23,27 @@
       "fallingstarsredux:star_picked_up"
     ]
   },
+  "starlight": {
+    "subtitles": "sounds.fallingstarsredux.starlight",
+    "sounds": [
+      "fallingstarsredux:starlight"
+    ]
+  },
+  "star_break": {
+    "subtitles": "sounds.fallingstarsredux.star_break",
+    "sounds": [
+      "fallingstarsredux:star_break"
+    ]
+  },
+  "star_damage": {
+    "subtitle": "subtitles.fallingstarsredux.star_damage",
+    "sounds": [
+      {
+        "name": "fallingstarsredux:star_damage",
+        "volume": 0.2
+      }
+    ]
+  },
   "star_fall": {
     "subtitles": "sounds.fallingstarsredux.star_fall",
     "sounds": [

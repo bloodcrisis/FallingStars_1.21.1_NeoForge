@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LightBlock;
@@ -40,6 +41,22 @@ public class StarrySandBlock extends FallingBlock {
     }
 
     @Override
+    protected BlockState updateShape(
+            BlockState state,
+            Direction direction,
+            BlockState neighborState,
+            LevelAccessor level,
+            BlockPos pos,
+            BlockPos neighborPos
+    ) {
+        if (!level.isClientSide() && neighborState.isAir()) {
+            BlockState lightState = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL);
+            level.setBlock(neighborPos, lightState, 3);
+        }
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!level.isClientSide() && !newState.is(this)) {
             this.removeAdjacentLights(level, pos);
@@ -63,10 +80,21 @@ public class StarrySandBlock extends FallingBlock {
             BlockPos neighborPos = centerPos.relative(direction);
             BlockState neighborState = level.getBlockState(neighborPos);
 
-            // Only remove light blocks matching our level 4 setup so other light blocks aren't wiped
             if (neighborState.is(Blocks.LIGHT) && neighborState.getValue(LightBlock.LEVEL) == LIGHT_LEVEL) {
-                level.removeBlock(neighborPos, false);
+                if (!this.hasOtherStarrySandNeighbor(level, neighborPos, centerPos)) {
+                    level.removeBlock(neighborPos, false);
+                }
             }
         }
+    }
+
+    private boolean hasOtherStarrySandNeighbor(Level level, BlockPos lightPos, BlockPos ignoredPos) {
+        for (Direction dir : Direction.values()) {
+            BlockPos checkPos = lightPos.relative(dir);
+            if (!checkPos.equals(ignoredPos) && level.getBlockState(checkPos).getBlock() instanceof StarrySandBlock) {
+                return true;
+            }
+        }
+        return false;
     }
 }

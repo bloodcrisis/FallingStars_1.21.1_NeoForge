@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
 import net.pantrymoth.fallingstarsredux.block.custom.StarrySandBlock;
+import net.pantrymoth.fallingstarsredux.block.custom.StarstoneBlock;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -26,7 +27,7 @@ public class ModBlocks {
             DeferredRegister.createBlocks(FallingStarsRedux.MOD_ID);
 
     public static final DeferredBlock<Block> STARSTONE = register("starstone",
-            () -> new Block(BlockBehaviour.Properties.of()
+            () -> new StarstoneBlock(BlockBehaviour.Properties.of()
                     .strength(4f)
                     .lightLevel(p_50872_ -> 15)
                     .requiresCorrectToolForDrops()

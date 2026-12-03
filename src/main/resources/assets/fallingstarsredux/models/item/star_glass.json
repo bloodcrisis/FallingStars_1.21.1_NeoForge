@@ -1,6 +1,4 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "fallingstarsredux:block/star_glass"
-  }
+  "parent": "fallingstarsredux:block/star_glass",
+  "render_type": "minecraft:translucent"
 }

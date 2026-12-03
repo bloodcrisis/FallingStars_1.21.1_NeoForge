@@ -7,6 +7,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.pantrymoth.fallingstarsredux.block.ModBlocks;
+import net.pantrymoth.fallingstarsredux.block.entity.ModBlockEntities;
 import net.pantrymoth.fallingstarsredux.entity.ModEntities;
 import net.pantrymoth.fallingstarsredux.entity.client.StarRenderer;
 import net.pantrymoth.fallingstarsredux.item.ModCreativeModeTabs;
@@ -50,6 +51,7 @@ public class FallingStarsRedux {
         ModEntities.register(modEventBus);
         ModParticles.register(modEventBus);
         ModTags.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -90,8 +92,9 @@ public class FallingStarsRedux {
 
     }
 
-    @EventBusSubscriber(modid = MOD_ID)
+    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
     public static class ClientModEvents {
+
         @SubscribeEvent
         public static void clientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(ModEntities.STAR.get(), StarRenderer :: new);

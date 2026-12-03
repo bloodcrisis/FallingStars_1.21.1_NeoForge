@@ -1,20 +1,18 @@
 package net.pantrymoth.fallingstarsredux.block;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.level.block.FallingBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.pantrymoth.fallingstarsredux.FallingStarsRedux;
+import net.pantrymoth.fallingstarsredux.block.custom.StarGlassBlock;
 import net.pantrymoth.fallingstarsredux.block.custom.StarrySandBlock;
 import net.pantrymoth.fallingstarsredux.block.custom.StarstoneBlock;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 
@@ -34,7 +32,7 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE)));
     public static final DeferredBlock<Block> STAR_GLASS = register("star_glass",
-            () -> new StarstoneBlock(BlockBehaviour.Properties.of()
+            () -> new StarGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
                     .strength(4f)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.GLASS)));

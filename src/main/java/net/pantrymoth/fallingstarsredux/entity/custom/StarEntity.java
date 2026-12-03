@@ -99,13 +99,6 @@ public class StarEntity extends Entity {
 
         if (!this.level().isClientSide() && !this.hasLanded()) {
             this.breakIntersectingLeaves();
-            if (this.tickCount == 1) {
-                ClientSoundHelper.playStarFallSound(this);
-            }
-
-            if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
-                ClientSoundHelper.playStarSound(this);
-            }
         }
 
         this.move(MoverType.SELF, this.getDeltaMovement());
@@ -129,6 +122,16 @@ public class StarEntity extends Entity {
         } else {
             this.prevGroundTicks = this.getGroundTicks();
 
+            if (!this.hasLanded()) {
+                if (this.tickCount == 1) {
+                    ClientSoundHelper.playStarFallSound(this);
+                }
+
+                if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
+                    ClientSoundHelper.playStarSound(this);
+                }
+            }
+
             if (this.hasLanded() && !this.clientLandedHandled) {
                 this.clientLandedHandled = true;
                 ClientParticleHelper.spawnLandingBurst(this);
@@ -137,6 +140,7 @@ public class StarEntity extends Entity {
             if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
                 ClientSoundHelper.playStarSound(this);
             }
+
             this.level().addParticle(
                     ModParticles.STAR_PARTICLE.get(),
                     this.getX(),
@@ -146,6 +150,7 @@ public class StarEntity extends Entity {
             );
         }
     }
+
 
     private void breakIntersectingLeaves() {
         AABB sweepBox = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(0.05);

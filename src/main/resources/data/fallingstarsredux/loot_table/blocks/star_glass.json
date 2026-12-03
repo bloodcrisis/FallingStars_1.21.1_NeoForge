@@ -14,13 +14,13 @@
           "functions": [
             {
               "function": "minecraft:copy_state",
-              "block": "fallingstarsredux:starstone",
+              "block": "fallingstarsredux:star_glass",
               "properties": [
                 "charges"
               ]
             }
           ],
-          "name": "fallingstarsredux:starstone"
+          "name": "fallingstarsredux:star_glass"
         }
       ],
       "rolls": 1.0

@@ -1,7 +1,11 @@
 package net.pantrymoth.fallingstarsredux.block.custom;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +19,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,12 +33,6 @@ import net.pantrymoth.fallingstarsredux.damage.ModDamageTypes;
 import net.pantrymoth.fallingstarsredux.particle.ModParticles;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
 import net.pantrymoth.fallingstarsredux.util.ModTags;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.BlockItemStateProperties;
-
 
 import java.util.Collections;
 import java.util.List;
@@ -60,7 +60,6 @@ public class StarstoneBlock extends Block {
     public static boolean areChargesDisabled() {
         return getConfiguredMaxCharges() < 0;
     }
-
 
     private static int getLightLevelForState(BlockState state) {
         if (areChargesDisabled()) {
@@ -144,6 +143,15 @@ public class StarstoneBlock extends Block {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
+        if (Screen.hasShiftDown()) {
+            tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.starstone").withStyle(ChatFormatting.GRAY));
+            if (!areChargesDisabled()) {
+                tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.starstone.recharge").withStyle(ChatFormatting.GRAY));
+            }
+        } else {
+            tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.hold_shift").withStyle(ChatFormatting.GOLD));
+        }
+
         if (areChargesDisabled()) {
             return;
         }
@@ -158,8 +166,6 @@ public class StarstoneBlock extends Block {
                         .withStyle(ChatFormatting.GRAY)
         );
     }
-
-
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {

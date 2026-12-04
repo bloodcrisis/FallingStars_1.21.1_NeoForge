@@ -1,5 +1,7 @@
 package net.pantrymoth.fallingstarsredux.item.custom;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -8,14 +10,27 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
 
+import java.util.List;
+
 public class StarShardItem extends Item {
     public StarShardItem(Properties pProperties) {
         super(pProperties);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        if (Screen.hasShiftDown()) {
+            tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.star_shard").withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.hold_shift").withStyle(ChatFormatting.GOLD));
+        }
     }
 
     @Override
@@ -73,7 +88,6 @@ public class StarShardItem extends Item {
 
         return newItem;
     }
-
 
     @Override
     public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {

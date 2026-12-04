@@ -2,6 +2,7 @@ package net.pantrymoth.fallingstarsredux.block;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -27,7 +28,8 @@ public class ModBlocks {
                     .strength(4f)
                     .lightLevel(p_50872_ -> 15)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)));
+                    .sound(SoundType.STONE)),
+            new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredBlock<Block> STAR_GLASS = register("star_glass",
             () -> new StarGlassBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS)
                     .strength(4f)
@@ -61,13 +63,17 @@ public class ModBlocks {
 
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {
+        return register(name, block, new Item.Properties());
+    }
+
+    private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block, Item.Properties itemProperties) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);
-        registerBlockItem(name, toReturn);
+        registerBlockItem(name, toReturn, itemProperties);
         return toReturn;
     }
 
-    private static <T extends Block> void registerBlockItem(String name, Supplier<T> block) {
-        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    private static <T extends Block> void registerBlockItem(String name, Supplier<T> block, Item.Properties itemProperties) {
+        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), itemProperties));
     }
 
     public static void register(IEventBus eventBus) {

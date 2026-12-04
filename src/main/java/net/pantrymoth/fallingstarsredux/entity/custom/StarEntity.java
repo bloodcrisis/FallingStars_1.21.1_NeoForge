@@ -30,6 +30,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.pantrymoth.fallingstarsredux.Config;
 import net.pantrymoth.fallingstarsredux.entity.client.StarClientEffects;
 import net.pantrymoth.fallingstarsredux.particle.ModParticles;
@@ -106,23 +108,11 @@ public class StarEntity extends Entity {
         } else {
             this.prevGroundTicks = this.getGroundTicks();
 
-            if (!this.hasLanded()) {
-                if (this.tickCount == 1) {
-                    StarClientEffects.playStarFallSound(this);
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                StarClientEffects.tickClient(this, !this.clientLandedHandled && this.hasLanded());
+                if (this.hasLanded()) {
+                    this.clientLandedHandled = true;
                 }
-
-                if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
-                    StarClientEffects.playStarSound(this);
-                }
-            }
-
-            if (this.hasLanded() && !this.clientLandedHandled) {
-                this.clientLandedHandled = true;
-                StarClientEffects.spawnLandingBurst(this);
-            }
-
-            if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
-                StarClientEffects.playStarSound(this);
             }
 
             this.level().addParticle(

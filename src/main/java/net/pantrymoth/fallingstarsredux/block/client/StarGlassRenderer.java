@@ -29,6 +29,7 @@ public class StarGlassRenderer implements BlockEntityRenderer<StarGlassBeamEntit
     private static final RenderType TRAIL_RENDER_TYPE =
             ModRenderTypes.STAR_TRANSLUCENT_EMISSIVE.apply(TRAIL_TEXTURE_LOCATION);
 
+    private static final float MIN_TRAIL_HEIGHT = 10.0F;
     private static final float MAX_TRAIL_HEIGHT = 48.0F;
     private static final float MAX_TRAIL_WIDTH = 2.5F;
     private static final int MIN_ALPHA = 100;
@@ -57,7 +58,7 @@ public class StarGlassRenderer implements BlockEntityRenderer<StarGlassBeamEntit
         }
 
         float intensity = (lightBelow - 5) / 10.0F;
-        float heightScale = MAX_TRAIL_HEIGHT * intensity;
+        float heightScale = Mth.lerp(intensity, MIN_TRAIL_HEIGHT, MAX_TRAIL_HEIGHT);
         float widthScale = Mth.lerp(intensity, 1.0F, MAX_TRAIL_WIDTH);
         int alpha = Mth.clamp(Math.round(Mth.lerp(intensity, MIN_ALPHA, MAX_ALPHA)), 1, 255);
 

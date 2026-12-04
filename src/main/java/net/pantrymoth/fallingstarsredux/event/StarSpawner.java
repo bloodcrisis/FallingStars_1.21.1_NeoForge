@@ -148,10 +148,5 @@ public class StarSpawner {
         return fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA);
     }
 
-    public static final GameRules.Key<GameRules.IntegerValue> STAR_SPAWN_CHANCE =
-            GameRules.register(
-                    "starSpawnChance",
-                    GameRules.Category.SPAWNING,
-                    GameRules.IntegerValue.create(10)
-            );
+    public static GameRules.Key<GameRules.IntegerValue> STAR_SPAWN_CHANCE;
 }

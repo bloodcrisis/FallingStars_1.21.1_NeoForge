@@ -26,14 +26,14 @@ import net.pantrymoth.fallingstarsredux.damage.ModDamageTypes;
 import net.pantrymoth.fallingstarsredux.item.ModItems;
 import net.pantrymoth.fallingstarsredux.util.SandConversionRegistry;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 @EventBusSubscriber(modid = "fallingstarsredux")
 public class ModEvents {
 
     private record PendingChunk(ResourceKey<Level> dimension, ChunkPos pos) {}
-    private static final List<PendingChunk> PENDING_CHUNKS = new ArrayList<>();
+    private static final Queue<PendingChunk> PENDING_CHUNKS = new ConcurrentLinkedQueue<>();
 
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
@@ -95,14 +95,14 @@ public class ModEvents {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
-        for (PendingChunk pending : PENDING_CHUNKS) {
+        PendingChunk pending;
+        while ((pending = PENDING_CHUNKS.poll()) != null) {
             ServerLevel level = server.getLevel(pending.dimension());
             if (level != null && level.hasChunk(pending.pos().x, pending.pos().z)) {
                 LevelChunk chunk = level.getChunk(pending.pos().x, pending.pos().z);
                 syncChunkStarstones(level, chunk);
             }
         }
-        PENDING_CHUNKS.clear();
     }
 
     @SubscribeEvent

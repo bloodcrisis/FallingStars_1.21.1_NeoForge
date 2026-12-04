@@ -1,3 +1,4 @@
+/*
 package net.pantrymoth.fallingstarsredux;
 
 import net.minecraft.client.Minecraft;
@@ -35,3 +36,4 @@ public class ExampleModClient {
         event.registerSpriteSet(ModParticles.STAR_PARTICLE.get(), StarParticles.Provider::new);
     }
 }
+*/

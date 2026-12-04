@@ -43,27 +43,22 @@ public class ModBlocks {
                     .strength(0.5f)
                     .lightLevel(state -> 4)
                     .sound(SoundType.SAND)));
-    public static final DeferredBlock<Block> WHITE_STARRY_SAND = ModList.get().isLoaded("biomesoplenty")
-            ? register("white_starry_sand",
+    public static final DeferredBlock<Block> WHITE_STARRY_SAND = register("white_starry_sand",
             () -> new StarrySandBlock(BlockBehaviour.Properties.of()
                     .strength(0.5f)
                     .lightLevel(state -> 4)
-                    .sound(SoundType.SAND)))
-            : null;
-    public static final DeferredBlock<Block> BLACK_STARRY_SAND = ModList.get().isLoaded("biomesoplenty")
-            ? register("black_starry_sand",
+                    .sound(SoundType.SAND)));
+    public static final DeferredBlock<Block> BLACK_STARRY_SAND = register("black_starry_sand",
             () -> new StarrySandBlock(BlockBehaviour.Properties.of()
                     .strength(0.5f)
                     .lightLevel(state -> 4)
-                    .sound(SoundType.SAND)))
-            : null;
-    public static final DeferredBlock<Block> ORANGE_STARRY_SAND = ModList.get().isLoaded("biomesoplenty")
-            ? register("orange_starry_sand",
+                    .sound(SoundType.SAND)));
+    public static final DeferredBlock<Block> ORANGE_STARRY_SAND = register("orange_starry_sand",
             () -> new StarrySandBlock(BlockBehaviour.Properties.of()
                     .strength(0.5f)
                     .lightLevel(state -> 4)
-                    .sound(SoundType.SAND)))
-            : null;
+                    .sound(SoundType.SAND)));
+
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);

@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModList;
 import net.pantrymoth.fallingstarsredux.block.ModBlocks;
 
 import javax.annotation.Nullable;
@@ -19,17 +20,14 @@ public class SandConversionRegistry {
         map.put(ResourceLocation.withDefaultNamespace("sand"), ModBlocks.STARRY_SAND);
         map.put(ResourceLocation.withDefaultNamespace("red_sand"), ModBlocks.RED_STARRY_SAND);
 
-        if (ModBlocks.WHITE_STARRY_SAND != null) {
+        if (ModList.get().isLoaded("biomesoplenty")) {
             map.put(ResourceLocation.fromNamespaceAndPath("biomesoplenty", "white_sand"), ModBlocks.WHITE_STARRY_SAND);
-        }
-        if (ModBlocks.BLACK_STARRY_SAND != null) {
             map.put(ResourceLocation.fromNamespaceAndPath("biomesoplenty", "black_sand"), ModBlocks.BLACK_STARRY_SAND);
-        }
-        if (ModBlocks.ORANGE_STARRY_SAND != null) {
             map.put(ResourceLocation.fromNamespaceAndPath("biomesoplenty", "orange_sand"), ModBlocks.ORANGE_STARRY_SAND);
         }
         return Map.copyOf(map);
     }
+
 
     @Nullable
     public static BlockState getConvertedState(BlockState currentState) {

@@ -61,6 +61,9 @@ public class StarEntity extends Entity {
     private boolean clientLandedHandled = false;
 
     @Nullable
+    public static java.util.function.BiConsumer<StarEntity, Boolean> clientTickHandler = null;
+
+    @Nullable
     private BlockPos placedLightPos = null;
 
     public StarEntity(EntityType<?> entityType, Level level) {
@@ -107,7 +110,12 @@ public class StarEntity extends Entity {
             }
         } else {
             this.prevGroundTicks = this.getGroundTicks();
-            this.handleClientTick();
+            if (clientTickHandler != null) {
+                clientTickHandler.accept(this, !this.clientLandedHandled && this.hasLanded());
+            }
+            if (this.hasLanded()) {
+                this.clientLandedHandled = true;
+            }
 
             this.level().addParticle(
                     ModParticles.STAR_PARTICLE.get(),
@@ -117,14 +125,7 @@ public class StarEntity extends Entity {
                     0.08, 0.08, 0.08
             );
         }
-    }
 
-    @OnlyIn(Dist.CLIENT)
-    private void handleClientTick() {
-        StarClientEffects.tickClient(this, !this.clientLandedHandled && this.hasLanded());
-        if (this.hasLanded()) {
-            this.clientLandedHandled = true;
-        }
     }
 
     private void breakIntersectingLeaves() {

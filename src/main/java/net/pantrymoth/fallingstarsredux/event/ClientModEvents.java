@@ -2,7 +2,6 @@ package net.pantrymoth.fallingstarsredux.event;
 
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.api.distmarker.Dist;
@@ -39,7 +38,6 @@ public class ClientModEvents {
         RenderTarget mainTarget = mc.getMainRenderTarget();
 
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            // Snapshot depth BEFORE translucent blocks (glass/water) write to the depth buffer
             RenderTarget depthCopy = getOrCreateDepthTarget(mainTarget.width, mainTarget.height);
             depthCopy.copyDepthFrom(mainTarget);
             mainTarget.bindWrite(false);
@@ -51,13 +49,10 @@ public class ClientModEvents {
                 return;
             }
 
-            // Temporarily blit the pre-glass depth buffer onto the active depth buffer so beams
-            // pass through glass/water while still being occluded by solid terrain and drawn over clouds.
             int activeFbo = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
             int width = mainTarget.width;
             int height = mainTarget.height;
 
-            // Backup current depth (including glass) into a second blit or swap via copyDepthFrom
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, preTranslucentDepthTarget.frameBufferId);
             GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, activeFbo);
             GL30.glBlitFramebuffer(
@@ -67,7 +62,7 @@ public class ClientModEvents {
                     GL30.GL_NEAREST
             );
 
-            float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(true);
             StarGlassRenderer.renderAllAfterClouds(
                     level,
                     event.getCamera(),

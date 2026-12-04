@@ -127,6 +127,7 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
         };
     }
 
+
     private static void renderStarQuad(VertexConsumer consumer, PoseStack.Pose pose, int red, int green, int blue, int alpha) {
         vertex(consumer, pose, -0.5F, -0.5F, red, green, blue, alpha, 0.0F, 0.0F);
         vertex(consumer, pose, 0.5F, -0.5F, red, green, blue, alpha, 1.0F, 0.0F);

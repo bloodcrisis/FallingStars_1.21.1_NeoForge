@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.pantrymoth.fallingstarsredux.block.entity.ModBlockEntities;
 import net.pantrymoth.fallingstarsredux.entity.custom.StarGlassBeamEntity;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +32,8 @@ public class StarGlassBlock extends TransparentBlock implements EntityBlock {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        if (Screen.hasShiftDown()) {
+        boolean shiftDown = FMLEnvironment.dist.isClient() && Screen.hasShiftDown();
+        if (shiftDown) {
             tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.star_glass").withStyle(ChatFormatting.GRAY));
         } else {
             tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.hold_shift").withStyle(ChatFormatting.GOLD));

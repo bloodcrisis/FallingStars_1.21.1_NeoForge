@@ -88,7 +88,7 @@ public class StarSpawner {
     }
 
     private static double calculateSpawnChance(ServerLevel level, ServerPlayer player) {
-        int rulePercent = level.getGameRules().getInt(STAR_SPAWN_CHANCE);
+        int rulePercent = STAR_SPAWN_CHANCE != null ? level.getGameRules().getInt(STAR_SPAWN_CHANCE) : 10;
         if (rulePercent <= 0) {
             return 0.0;
         }

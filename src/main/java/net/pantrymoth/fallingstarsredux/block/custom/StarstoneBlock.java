@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.pantrymoth.fallingstarsredux.Config;
 import net.pantrymoth.fallingstarsredux.damage.ModDamageTypes;
 import net.pantrymoth.fallingstarsredux.particle.ModParticles;
@@ -143,7 +144,8 @@ public class StarstoneBlock extends Block {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
-        if (Screen.hasShiftDown()) {
+        boolean shiftDown = FMLEnvironment.dist.isClient() && Screen.hasShiftDown();
+        if (shiftDown) {
             tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.starstone").withStyle(ChatFormatting.GRAY));
             if (!areChargesDisabled()) {
                 tooltipComponents.add(Component.translatable("tooltip.fallingstarsredux.starstone.recharge").withStyle(ChatFormatting.GRAY));
@@ -240,7 +242,7 @@ public class StarstoneBlock extends Block {
                             .getHolderOrThrow(ModDamageTypes.STARLIGHT)
             );
 
-            float damageAmount = Config.STARSTONE_DAMAGE.get().floatValue();
+            float damageAmount = Config.SPEC.isLoaded() ? Config.STARSTONE_DAMAGE.get().floatValue() : 7.0F;
             int targetsToHit = infinite
                     ? Math.min(MAX_TARGETS, hostiles.size())
                     : Math.min(Math.min(MAX_TARGETS, hostiles.size()), currentCharges);

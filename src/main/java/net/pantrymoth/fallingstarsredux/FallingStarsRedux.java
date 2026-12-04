@@ -2,7 +2,6 @@ package net.pantrymoth.fallingstarsredux;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -33,6 +32,8 @@ public class FallingStarsRedux {
 
         NeoForge.EVENT_BUS.register(this);
 
+        StarSpawner.registerGameRules();
+
         ModCreativeModeTabs.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
@@ -47,13 +48,6 @@ public class FallingStarsRedux {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            StarSpawner.STAR_SPAWN_CHANCE = GameRules.register(
-                    "starSpawnChance",
-                    GameRules.Category.SPAWNING,
-                    GameRules.IntegerValue.create(10)
-            );
-        });
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {

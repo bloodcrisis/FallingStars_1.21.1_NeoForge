@@ -21,7 +21,9 @@
   "tooltip.fallingstarsredux.starstone.recharge": "Right click with star dust to recharge",
 
   "gamerule.starSpawnChance": "Falling Star Spawn Chance (%)",
-  "gamerule.starSpawnChance.description": "Percentage chance each minute for a falling star to spawn.",
+  "gamerule.starSpawnChance.description": "Percentage chance per spawn check for a falling star to spawn.",
+  "gamerule.starSpawnInterval": "Falling Star Spawn Check Interval (Ticks)",
+  "gamerule.starSpawnInterval.description": "Interval in ticks between falling star spawn checks (20 ticks = 1 second).",
 
   "config.jade.plugin_fallingstarsredux.starstone_charges": "Starstone Charges",
 

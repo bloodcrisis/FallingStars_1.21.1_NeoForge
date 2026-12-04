@@ -24,8 +24,18 @@ import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
 @EventBusSubscriber(modid = "fallingstarsredux")
 public class StarSpawner {
 
-    private static final double BASE_SPAWN_CHANCE = 0.09;
-    private static final int CHECK_INTERVAL_TICKS = 1200;
+    public static final GameRules.Key<GameRules.IntegerValue> STAR_SPAWN_CHANCE = GameRules.register(
+            "starSpawnChance",
+            GameRules.Category.SPAWNING,
+            GameRules.IntegerValue.create(10)
+    );
+
+    public static final GameRules.Key<GameRules.IntegerValue> STAR_SPAWN_INTERVAL = GameRules.register(
+            "starSpawnInterval",
+            GameRules.Category.SPAWNING,
+            GameRules.IntegerValue.create(1200)
+    );
+
     private static final double MIN_SPAWN_DISTANCE = 64;
     private static final double MAX_SPAWN_DISTANCE = 180;
     private static final double SPAWN_HEIGHT_OFFSET = 180;
@@ -33,13 +43,18 @@ public class StarSpawner {
     private static final int MAX_SPAWN_ATTEMPTS = 10;
     private static final double TERMINAL_VELOCITY_Y = -1.96;
 
+    public static void registerGameRules() {
+    }
+
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 
-        if (level.dimension() != Level.OVERWORLD || level.getGameTime() % CHECK_INTERVAL_TICKS != 0) {
+        int checkInterval = Math.max(1, level.getGameRules().getInt(STAR_SPAWN_INTERVAL));
+
+        if (level.dimension() != Level.OVERWORLD || level.getGameTime() % checkInterval != 0) {
             return;
         }
 
@@ -88,7 +103,7 @@ public class StarSpawner {
     }
 
     private static double calculateSpawnChance(ServerLevel level, ServerPlayer player) {
-        int rulePercent = STAR_SPAWN_CHANCE != null ? level.getGameRules().getInt(STAR_SPAWN_CHANCE) : 10;
+        int rulePercent = level.getGameRules().getInt(STAR_SPAWN_CHANCE);
         if (rulePercent <= 0) {
             return 0.0;
         }
@@ -147,6 +162,4 @@ public class StarSpawner {
         FluidState fluidState = level.getFluidState(surfacePos);
         return fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA);
     }
-
-    public static GameRules.Key<GameRules.IntegerValue> STAR_SPAWN_CHANCE;
 }

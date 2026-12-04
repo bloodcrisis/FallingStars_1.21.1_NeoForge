@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,11 +21,14 @@ import net.pantrymoth.fallingstarsredux.render.ModRenderTypes;
 
 @OnlyIn(Dist.CLIENT)
 public class StarRenderer extends EntityRenderer<StarEntity> {
-    private static final ResourceLocation STAR_TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath(FallingStarsRedux.MOD_ID, "textures/entity/star.png");
+    private static final ResourceLocation STAR_TEXTURE_LOCATION =
+            ResourceLocation.fromNamespaceAndPath(FallingStarsRedux.MOD_ID, "textures/entity/star.png");
     private static final RenderType RENDER_TYPE = ModRenderTypes.STAR_TRANSLUCENT_EMISSIVE.apply(STAR_TEXTURE_LOCATION);
 
-    private static final ResourceLocation TRAIL_TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath(FallingStarsRedux.MOD_ID, "textures/entity/star_trail.png");
-    private static final RenderType TRAIL_RENDER_TYPE = ModRenderTypes.STAR_TRANSLUCENT_EMISSIVE.apply(TRAIL_TEXTURE_LOCATION);
+    public static final double SCALE_START_DIST = 32.0;
+    public static final double SCALE_MAX_DIST = 256.0;
+    public static final float MAX_DISTANCE_SCALE = 5.0F;
+    public static final float SPAWN_GROW_TICKS = 10.0F;
 
     public StarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -33,15 +37,9 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
     }
 
     @Override
-    public boolean shouldRender(StarEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
+    public boolean shouldRender(StarEntity entity, Frustum frustum, double camX, double camY, double camZ) {
         return true;
     }
-
-
-    private static final double SCALE_START_DIST = 32.0;
-    private static final double SCALE_MAX_DIST = 256.0;
-    private static final float MAX_DISTANCE_SCALE = 5.0F;
-    private static final float SPAWN_GROW_TICKS = 10.0F;
 
     @Override
     public void render(StarEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
@@ -49,20 +47,11 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
         float elapsedTicks = (float) entity.tickCount + partialTicks;
         float tick = elapsedTicks / 2.0F;
         poseStack.translate(0.0F, 0.7F, 0.0F);
-        float spawnScale = Mth.clamp(elapsedTicks / SPAWN_GROW_TICKS, 0.0F, 1.0F);
-        Vec3 camPos = this.entityRenderDispatcher.camera.getPosition();
-        double distance = camPos.distanceTo(entity.position());
-        float distFactor = (float) Mth.clamp(
-                (distance - SCALE_START_DIST) / (SCALE_MAX_DIST - SCALE_START_DIST),
-                0.0,
-                1.0
-        );
-        float expirationScale = entity.getExpirationScale(partialTicks);
-        float finalScale = Mth.lerp(distFactor, 1.0F, MAX_DISTANCE_SCALE) * spawnScale * expirationScale;
 
+        Vec3 camPos = this.entityRenderDispatcher.camera.getPosition();
+        float finalScale = computeStarScale(entity, camPos, partialTicks);
         poseStack.scale(finalScale, finalScale, finalScale);
 
-        poseStack.pushPose();
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
 
         VertexConsumer vertexconsumer = buffer.getBuffer(RENDER_TYPE);
@@ -70,14 +59,14 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
 
         // First quad
         poseStack.pushPose();
-        int[] rgb = hsb2rgb(hue, .5F, 1.0F);
+        int[] rgb = hsb2rgb(hue, 0.5F, 1.0F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(tick * 35.0F));
         renderStarQuad(vertexconsumer, poseStack.last(), rgb[0], rgb[1], rgb[2], 150);
         poseStack.popPose();
 
         // Second quad
         poseStack.pushPose();
-        int[] rgb2 = hsb2rgb((hue + 0.333F) % 1.0F, .5F, 1.0F);
+        int[] rgb2 = hsb2rgb((hue + 0.333F) % 1.0F, 0.5F, 1.0F);
         poseStack.translate(0.0F, 0.0F, 0.01F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(tick * 18.0F));
         poseStack.scale(0.8F, 0.8F, 0.8F);
@@ -86,7 +75,7 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
 
         // Third quad
         poseStack.pushPose();
-        int[] rgb3 = hsb2rgb((hue + 0.666f) % 1.0F, .5F, 1.0F);
+        int[] rgb3 = hsb2rgb((hue + 0.666F) % 1.0F, 0.5F, 1.0F);
         poseStack.translate(0.0F, 0.0F, 0.02F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(-tick * 35.0F));
         poseStack.scale(0.65F, 0.65F, 0.65F);
@@ -94,30 +83,23 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
         poseStack.popPose();
 
         poseStack.popPose();
-
-        // Trail quad
-        float trailScale = entity.getTrailScale(partialTicks);
-        if (trailScale > 0.0F) {
-            poseStack.pushPose();
-            VertexConsumer trailConsumer = buffer.getBuffer(TRAIL_RENDER_TYPE);
-
-            float cameraYaw = this.entityRenderDispatcher.camera.getYRot();
-            poseStack.mulPose(Axis.YP.rotationDegrees(-cameraYaw));
-
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-            poseStack.scale(1.0F, 10.0F * trailScale, 1.0F);
-
-            poseStack.translate(0.0F, -0.5F, -0.03F);
-
-            renderTrailQuad(trailConsumer, poseStack.last(), rgb[0], rgb[1], rgb[2], 150);
-            poseStack.popPose();
-        }
-
-        poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private static int[] hsb2rgb(float hue, float sat, float lum) {
+    public static float computeStarScale(StarEntity entity, Vec3 camPos, float partialTicks) {
+        float elapsedTicks = (float) entity.tickCount + partialTicks;
+        float spawnScale = Mth.clamp(elapsedTicks / SPAWN_GROW_TICKS, 0.0F, 1.0F);
+        double distance = camPos.distanceTo(entity.getPosition(partialTicks));
+        float distFactor = (float) Mth.clamp(
+                (distance - SCALE_START_DIST) / (SCALE_MAX_DIST - SCALE_START_DIST),
+                0.0,
+                1.0
+        );
+        float expirationScale = entity.getExpirationScale(partialTicks);
+        return Mth.lerp(distFactor, 1.0F, MAX_DISTANCE_SCALE) * spawnScale * expirationScale;
+    }
+
+    public static int[] hsb2rgb(float hue, float sat, float lum) {
         float r = Mth.clamp(Math.abs(((hue * 6.0F + 0.0F) % 6.0F) - 3.0F) - 1.0F, 0.0F, 1.0F);
         float g = Mth.clamp(Math.abs(((hue * 6.0F + 4.0F) % 6.0F) - 3.0F) - 1.0F, 0.0F, 1.0F);
         float b = Mth.clamp(Math.abs(((hue * 6.0F + 2.0F) % 6.0F) - 3.0F) - 1.0F, 0.0F, 1.0F);
@@ -131,7 +113,6 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
         b = Mth.lerp(sat, 1.0F, b);
 
         float perceivedLum = 0.2126F * r + 0.7152F * g + 0.0722F * b;
-
         float targetLum = lum * 0.65F;
         float scale = (perceivedLum > 0.0F) ? (targetLum / perceivedLum) : 1.0F;
 
@@ -147,13 +128,6 @@ public class StarRenderer extends EntityRenderer<StarEntity> {
     }
 
     private static void renderStarQuad(VertexConsumer consumer, PoseStack.Pose pose, int red, int green, int blue, int alpha) {
-        vertex(consumer, pose, -0.5F, -0.5F, red, green, blue, alpha, 0.0F, 0.0F);
-        vertex(consumer, pose, 0.5F, -0.5F, red, green, blue, alpha, 1.0F, 0.0F);
-        vertex(consumer, pose, 0.5F, 0.5F, red, green, blue, alpha, 1.0F, 1.0F);
-        vertex(consumer, pose, -0.5F, 0.5F, red, green, blue, alpha, 0.0F, 1.0F);
-    }
-
-    private static void renderTrailQuad(VertexConsumer consumer, PoseStack.Pose pose, int red, int green, int blue, int alpha) {
         vertex(consumer, pose, -0.5F, -0.5F, red, green, blue, alpha, 0.0F, 0.0F);
         vertex(consumer, pose, 0.5F, -0.5F, red, green, blue, alpha, 1.0F, 0.0F);
         vertex(consumer, pose, 0.5F, 0.5F, red, green, blue, alpha, 1.0F, 1.0F);

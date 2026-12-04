@@ -25,7 +25,7 @@ public class ModRenderTypes extends RenderType {
                 .setCullState(NO_CULL)
                 .setOverlayState(OVERLAY)
                 .setLightmapState(LIGHTMAP)
-                .setOutputState(WEATHER_TARGET)
+                .setOutputState(MAIN_TARGET)
                 .createCompositeState(false);
 
         return create(

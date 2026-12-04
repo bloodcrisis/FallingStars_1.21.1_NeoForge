@@ -31,7 +31,7 @@
   "fallingstarsredux.configuration.section.fallingstarsredux.common.toml": "General Settings",
   "fallingstarsredux.configuration.section.fallingstarsredux.common.toml.title": "General Settings",
   "fallingstarsredux.configuration.starstoneMaxCharges": "Starstone Max Charges",
-  "fallingstarsredux.configuration.starstoneMaxCharges.tooltip": "Maximum charges for Starstone (1 to 600). Set to -1 to disable charges entirely.",
+  "fallingstarsredux.configuration.starstoneMaxCharges.tooltip": "Maximum charges for Starstone (1 to 600). Set to 0 to disable charges entirely.",
 
   "fallingstarsredux.configuration.starstoneDamagePerSecond": "Starstone Damage Per Second",
   "fallingstarsredux.configuration.starstoneDamagePerSecond.tooltip": "Damage dealt per second to nearby hostile mobs.",

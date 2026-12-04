@@ -59,7 +59,7 @@ public class StarstoneBlock extends Block {
     }
 
     public static boolean areChargesDisabled() {
-        return getConfiguredMaxCharges() < 0;
+        return getConfiguredMaxCharges() <= 0;
     }
 
     private static int getLightLevelForState(BlockState state) {

@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "fallingstarsredux:starry_sand",
+    "fallingstarsredux:red_starry_sand",
+    {
+      "id": "fallingstarsredux:black_starry_sand",
+      "required": false
+    },
+    {
+      "id": "fallingstarsredux:orange_starry_sand",
+      "required": false
+    },
+    {
+      "id": "fallingstarsredux:white_starry_sand",
+      "required": false
+    }
+  ]
+}

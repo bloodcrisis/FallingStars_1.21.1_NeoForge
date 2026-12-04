@@ -6,8 +6,8 @@ public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.IntValue STARSTONE_MAX_CHARGES = BUILDER
-            .comment("Maximum charges for Starstone (1 to 600). Set to -1 to disable charges entirely (infinite power).")
-            .defineInRange("starstoneMaxCharges", 300, -1, 600);
+            .comment("Maximum charges for Starstone (1 to 600). Set to 0 to disable charges entirely (infinite power).")
+            .defineInRange("starstoneMaxCharges", 300, 0, 600);
 
     public static final ModConfigSpec.DoubleValue STARSTONE_DAMAGE = BUILDER
             .comment("Damage dealt per second to nearby hostile mobs.")

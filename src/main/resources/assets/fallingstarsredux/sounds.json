@@ -11,6 +11,12 @@
       "fallingstarsredux:star_shard_charge"
     ]
   },
+  "star_shard_charge_fail": {
+    "subtitles": "sounds.fallingstarsredux.star_shard_charge_fail",
+    "sounds": [
+      "fallingstarsredux:charge_fail"
+    ]
+  },
   "star": {
     "subtitles": "sounds.fallingstarsredux.star",
     "sounds": [

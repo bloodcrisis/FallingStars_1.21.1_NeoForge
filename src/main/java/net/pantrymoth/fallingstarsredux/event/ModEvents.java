@@ -92,8 +92,6 @@ public class ModEvents {
         }
     }
 
-
-
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -125,7 +123,7 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onLivingExperienceDrop(LivingExperienceDropEvent event) {
-        if (!Config.STARSTONE_DROP_EXP.get()) {
+        if (Config.SPEC.isLoaded() && !Config.STARSTONE_DROP_EXP.get()) {
             var lastDamage = event.getEntity().getLastDamageSource();
             if (lastDamage != null && lastDamage.is(ModDamageTypes.STARLIGHT)) {
                 event.setCanceled(true);
@@ -135,7 +133,7 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
-        if (!Config.STARSTONE_DROP_LOOT.get()) {
+        if (Config.SPEC.isLoaded() && !Config.STARSTONE_DROP_LOOT.get()) {
             if (event.getSource().is(ModDamageTypes.STARLIGHT)) {
                 event.setCanceled(true);
             }

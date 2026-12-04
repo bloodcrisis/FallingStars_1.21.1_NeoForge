@@ -29,18 +29,23 @@ public class StarGlassBeamEntity extends BlockEntity {
     }
 
     public void refreshLightBelow() {
-        if (this.level == null) {
+        Level currentLevel = this.level;
+        if (currentLevel == null) {
             this.cachedLightBelow = -1;
             return;
         }
         BlockPos belowPos = this.worldPosition.below();
-        BlockState belowState = this.level.getBlockState(belowPos);
+        if (!currentLevel.isLoaded(belowPos)) {
+            this.cachedLightBelow = 0;
+            return;
+        }
+        BlockState belowState = currentLevel.getBlockState(belowPos);
         if (belowState.isAir()) {
             this.cachedLightBelow = 0;
             return;
         }
 
-        int lightBelow = belowState.getLightEmission(this.level, belowPos);
+        int lightBelow = belowState.getLightEmission(currentLevel, belowPos);
         if (lightBelow <= 0 && belowState.getBlock() instanceof StarrySandBlock) {
             lightBelow = 4;
         }

@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -19,8 +20,6 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.pantrymoth.fallingstarsredux.Config;
 import net.pantrymoth.fallingstarsredux.entity.ModEntities;
 import net.pantrymoth.fallingstarsredux.entity.custom.StarEntity;
-import net.minecraft.world.level.GameRules;
-
 
 @EventBusSubscriber(modid = "fallingstarsredux")
 public class StarSpawner {
@@ -104,9 +103,9 @@ public class StarSpawner {
 
         double distFromHome = Math.sqrt(player.blockPosition().distSqr(respawnPos));
 
-        double minDist = Config.MIN_RESPAWN_BONUS_DIST.get();
-        double maxDist = Config.MAX_RESPAWN_BONUS_DIST.get();
-        double maxMult = Config.MAX_RESPAWN_BONUS_MULT.get();
+        double minDist = Config.SPEC.isLoaded() ? Config.MIN_RESPAWN_BONUS_DIST.get() : 100.0;
+        double maxDist = Config.SPEC.isLoaded() ? Config.MAX_RESPAWN_BONUS_DIST.get() : 1000.0;
+        double maxMult = Config.SPEC.isLoaded() ? Config.MAX_RESPAWN_BONUS_MULT.get() : 0.15;
 
         double range = maxDist - minDist;
         double factor = range > 0
@@ -116,8 +115,6 @@ public class StarSpawner {
         double multiplier = 1.0 + (factor * maxMult);
         return baseChance * multiplier;
     }
-
-
 
     private static void spawnStarNearPlayer(ServerLevel level, ServerPlayer player) {
         RandomSource random = level.random;
@@ -156,7 +153,5 @@ public class StarSpawner {
                     "starSpawnChance",
                     GameRules.Category.SPAWNING,
                     GameRules.IntegerValue.create(10)
-
             );
-
 }

@@ -31,7 +31,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.pantrymoth.fallingstarsredux.Config;
 import net.pantrymoth.fallingstarsredux.entity.client.StarClientEffects;
 import net.pantrymoth.fallingstarsredux.particle.ModParticles;
@@ -107,13 +107,7 @@ public class StarEntity extends Entity {
             }
         } else {
             this.prevGroundTicks = this.getGroundTicks();
-
-            if (FMLEnvironment.dist == Dist.CLIENT) {
-                StarClientEffects.tickClient(this, !this.clientLandedHandled && this.hasLanded());
-                if (this.hasLanded()) {
-                    this.clientLandedHandled = true;
-                }
-            }
+            this.handleClientTick();
 
             this.level().addParticle(
                     ModParticles.STAR_PARTICLE.get(),
@@ -122,6 +116,14 @@ public class StarEntity extends Entity {
                     this.getZ(),
                     0.08, 0.08, 0.08
             );
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClientTick() {
+        StarClientEffects.tickClient(this, !this.clientLandedHandled && this.hasLanded());
+        if (this.hasLanded()) {
+            this.clientLandedHandled = true;
         }
     }
 
@@ -288,7 +290,7 @@ public class StarEntity extends Entity {
             this.placedLightPos = null;
         } else {
             BlockState fallbackState = this.level().getBlockState(this.blockPosition());
-            if (fallbackState.is(Blocks.LIGHT) && fallbackState.getValue(LightBlock.LEVEL) != 4) {
+            if (fallbackState.is(Blocks.LIGHT)) {
                 this.clearLightAt(this.blockPosition());
             }
         }

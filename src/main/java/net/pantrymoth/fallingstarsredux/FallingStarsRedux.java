@@ -6,7 +6,6 @@ import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -58,18 +57,11 @@ public class FallingStarsRedux {
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(ModBlocks.STARSTONE);
-            event.accept(ModBlocks.STAR_GLASS);
-            event.accept(ModBlocks.STARRY_SAND);
-            event.accept(ModBlocks.RED_STARRY_SAND);
-            if (ModList.get().isLoaded("biomesoplenty")) {
-                event.accept(ModBlocks.WHITE_STARRY_SAND);
-                event.accept(ModBlocks.BLACK_STARRY_SAND);
-                event.accept(ModBlocks.ORANGE_STARRY_SAND);
-            }
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(ModItems.STAR_SHARD);
+            event.accept(ModItems.STAR_DUST);
+            event.accept(ModItems.INFUSED_STAR_SHARD);
         }
-
 
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(ModBlocks.STARSTONE);

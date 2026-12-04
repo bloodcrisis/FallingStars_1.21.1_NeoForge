@@ -19,6 +19,11 @@
 
   "config.jade.plugin_fallingstarsredux.starstone_charges": "Starstone Charges",
 
+  "jei.fallingstarsredux.star_shard.info": "Obtained by catching a falling star before it expires, or crafted from 9 Star Dust. Hold right-click with at least 3 XP levels to infuse it.",
+  "jei.fallingstarsredux.star_dust.info": "Dropped when a fallen star expires and breaks, or when mining Starry Sand. Also used to recharge Starstone and convert Sand into Starry Sand.",
+  "jei.fallingstarsredux.infused_star_shard.info": "Created by holding right-click with a Star Shard while having at least 3 XP levels. Used to craft Starstone.",
+  "jei.fallingstarsredux.star_glass.info": "Projects an upward rainbow light beam when placed directly above a light-emitting block such as Starstone or Starry Sand. Requires Silk Touch to harvest.",
+
   "fallingstarsredux.configuration.title": "Moth's Falling Stars Config",
   "fallingstarsredux.configuration.section.fallingstarsredux.common.toml": "General Settings",
   "fallingstarsredux.configuration.section.fallingstarsredux.common.toml.title": "General Settings",

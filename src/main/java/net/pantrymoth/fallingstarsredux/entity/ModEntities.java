@@ -15,7 +15,7 @@ public class ModEntities {
             DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, FallingStarsRedux.MOD_ID);
 
     public static final Supplier<EntityType<StarEntity>> STAR =
-            ENTITY_TYPES.register("star", () -> EntityType.Builder.of(StarEntity::new, MobCategory.AMBIENT)
+            ENTITY_TYPES.register("star", () -> EntityType.Builder.of(StarEntity::new, MobCategory.MISC)
                     .sized(1, 1)
                     .clientTrackingRange(32)
                     .updateInterval(1)

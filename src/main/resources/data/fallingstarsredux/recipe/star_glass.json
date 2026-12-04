@@ -4,9 +4,9 @@
   "cookingtime": 200,
   "experience": 0.1,
   "ingredient": {
-    "tag": "namespace:starry_sand"
+    "tag": "fallingstarsredux:starry_sand"
   },
   "result": {
-    "id": "namespace:star_glass"
+    "id": "fallingstarsredux:star_glass"
   }
 }

@@ -33,6 +33,10 @@ public class ModCreativeModeTabs {
                         output.accept(ModBlocks.STARRY_SAND);
                         output.accept(ModBlocks.RED_STARRY_SAND);
                         output.accept(ModBlocks.STARSTONE);
+                        output.accept(ModBlocks.STAR_GLASS);
+                        output.accept(ModBlocks.BLACK_STARRY_SAND);
+                        output.accept(ModBlocks.WHITE_STARRY_SAND);
+                        output.accept(ModBlocks.ORANGE_STARRY_SAND);
                     }).build());
 
 

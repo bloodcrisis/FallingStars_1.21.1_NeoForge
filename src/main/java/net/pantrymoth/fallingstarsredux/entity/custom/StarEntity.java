@@ -1,12 +1,8 @@
 package net.pantrymoth.fallingstarsredux.entity.custom;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,7 +20,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,17 +31,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.pantrymoth.fallingstarsredux.Config;
-import net.pantrymoth.fallingstarsredux.block.ModBlocks;
-import net.pantrymoth.fallingstarsredux.entity.client.sound.StarFallSoundInstance;
-import net.pantrymoth.fallingstarsredux.entity.client.sound.StarSoundInstance;
+import net.pantrymoth.fallingstarsredux.entity.client.StarClientEffects;
 import net.pantrymoth.fallingstarsredux.particle.ModParticles;
 import net.pantrymoth.fallingstarsredux.sound.ModSounds;
 import net.pantrymoth.fallingstarsredux.util.SandConversionRegistry;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
 
 public class StarEntity extends Entity {
     private static final int SOUND_REPLAY_DELAY = 24;
@@ -60,15 +51,6 @@ public class StarEntity extends Entity {
             Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath("fallingstarsredux", "entities/star_expired")
     );
-
-    private static final Map<ResourceLocation, Supplier<? extends Block>> SAND_CONVERSION_MAP = Map.of(
-            ResourceLocation.withDefaultNamespace("sand"), ModBlocks.STARRY_SAND,
-            ResourceLocation.withDefaultNamespace("red_sand"), ModBlocks.RED_STARRY_SAND,
-            ResourceLocation.fromNamespaceAndPath("biomesoplenty", "white_sand"), () -> ModBlocks.WHITE_STARRY_SAND.get(),
-            ResourceLocation.fromNamespaceAndPath("biomesoplenty", "black_sand"), () -> ModBlocks.BLACK_STARRY_SAND.get(),
-            ResourceLocation.fromNamespaceAndPath("biomesoplenty", "orange_sand"), () -> ModBlocks.ORANGE_STARRY_SAND.get()
-    );
-
 
     private static final EntityDataAccessor<Boolean> DATA_HAS_LANDED = SynchedEntityData.defineId(StarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_GROUND_TICKS = SynchedEntityData.defineId(StarEntity.class, EntityDataSerializers.INT);
@@ -117,6 +99,8 @@ public class StarEntity extends Entity {
                 this.setGroundTicks(currentGroundTicks);
                 if (currentGroundTicks >= getExpirationTime()) {
                     this.onTimerExpired();
+                } else {
+                    this.updateLandingLight(currentGroundTicks);
                 }
             }
         } else {
@@ -124,21 +108,21 @@ public class StarEntity extends Entity {
 
             if (!this.hasLanded()) {
                 if (this.tickCount == 1) {
-                    ClientSoundHelper.playStarFallSound(this);
+                    StarClientEffects.playStarFallSound(this);
                 }
 
                 if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
-                    ClientSoundHelper.playStarSound(this);
+                    StarClientEffects.playStarSound(this);
                 }
             }
 
             if (this.hasLanded() && !this.clientLandedHandled) {
                 this.clientLandedHandled = true;
-                ClientParticleHelper.spawnLandingBurst(this);
+                StarClientEffects.spawnLandingBurst(this);
             }
 
             if (this.tickCount % SOUND_REPLAY_DELAY == 0) {
-                ClientSoundHelper.playStarSound(this);
+                StarClientEffects.playStarSound(this);
             }
 
             this.level().addParticle(
@@ -150,7 +134,6 @@ public class StarEntity extends Entity {
             );
         }
     }
-
 
     private void breakIntersectingLeaves() {
         AABB sweepBox = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(0.05);
@@ -200,7 +183,10 @@ public class StarEntity extends Entity {
         if (interpolatedTicks <= shrinkStart) {
             return 1.0F;
         }
-        float progress = Mth.clamp((interpolatedTicks - shrinkStart) / (expirationTime - shrinkStart), 0.0F, 1.0F);
+        float remaining = expirationTime - shrinkStart;
+        float progress = remaining > 0.0F
+                ? Mth.clamp((interpolatedTicks - shrinkStart) / remaining, 0.0F, 1.0F)
+                : 1.0F;
         return Mth.lerp(progress, 1.0F, 0.1F);
     }
 
@@ -265,7 +251,8 @@ public class StarEntity extends Entity {
         BlockPos targetPos = this.blockPosition();
         BlockState existingState = this.level().getBlockState(targetPos);
 
-        if (existingState.canBeReplaced()) {boolean isWater = existingState.getFluidState().is(Fluids.WATER);
+        if (existingState.canBeReplaced()) {
+            boolean isWater = existingState.getFluidState().is(Fluids.WATER);
             BlockState lightState = Blocks.LIGHT.defaultBlockState()
                     .setValue(LightBlock.LEVEL, 15)
                     .setValue(LightBlock.WATERLOGGED, isWater);
@@ -274,16 +261,56 @@ public class StarEntity extends Entity {
             }
         }
     }
+
+    private void updateLandingLight(int groundTicks) {
+        if (this.placedLightPos == null) {
+            return;
+        }
+
+        int expirationTime = getExpirationTime();
+        float shrinkStart = expirationTime * 0.5F;
+        if (groundTicks <= shrinkStart) {
+            return;
+        }
+
+        float remaining = expirationTime - shrinkStart;
+        float progress = remaining > 0.0F
+                ? Mth.clamp((groundTicks - shrinkStart) / remaining, 0.0F, 1.0F)
+                : 1.0F;
+        int targetLevel = Mth.clamp(Math.round(Mth.lerp(progress, 15.0F, 3.0F)), 3, 15);
+
+        BlockState currentState = this.level().getBlockState(this.placedLightPos);
+        if (currentState.is(Blocks.LIGHT)) {
+            if (currentState.getValue(LightBlock.LEVEL) != targetLevel) {
+                this.level().setBlockAndUpdate(
+                        this.placedLightPos,
+                        currentState.setValue(LightBlock.LEVEL, targetLevel)
+                );
+            }
+        } else {
+            this.placedLightPos = null;
+        }
+    }
+
     private void removeLandingLight() {
         if (this.placedLightPos != null) {
-            BlockState currentState = this.level().getBlockState(this.placedLightPos);
-            if (currentState.is(Blocks.LIGHT)) {
-                BlockState replacement = currentState.getValue(LightBlock.WATERLOGGED)
-                        ? Blocks.WATER.defaultBlockState()
-                        : Blocks.AIR.defaultBlockState();
-                this.level().setBlockAndUpdate(this.placedLightPos, replacement);
-            }
+            this.clearLightAt(this.placedLightPos);
             this.placedLightPos = null;
+        } else {
+            BlockState fallbackState = this.level().getBlockState(this.blockPosition());
+            if (fallbackState.is(Blocks.LIGHT) && fallbackState.getValue(LightBlock.LEVEL) != 4) {
+                this.clearLightAt(this.blockPosition());
+            }
+        }
+    }
+
+    private void clearLightAt(BlockPos pos) {
+        BlockState currentState = this.level().getBlockState(pos);
+        if (currentState.is(Blocks.LIGHT)) {
+            BlockState replacement = currentState.getValue(LightBlock.WATERLOGGED)
+                    ? Blocks.WATER.defaultBlockState()
+                    : Blocks.AIR.defaultBlockState();
+            this.level().setBlockAndUpdate(pos, replacement);
         }
     }
 
@@ -330,8 +357,6 @@ public class StarEntity extends Entity {
         }
     }
 
-
-
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_HAS_LANDED, false);
@@ -345,8 +370,7 @@ public class StarEntity extends Entity {
         this.prevGroundTicks = this.getGroundTicks();
         this.clientLandedHandled = this.hasLanded();
         if (compound.contains("PlacedLightPos")) {
-            NbtUtils.readBlockPos(compound, "PlacedLightPos")
-                    .ifPresent(pos -> this.placedLightPos = pos);
+            this.placedLightPos = BlockPos.of(compound.getLong("PlacedLightPos"));
         }
     }
 
@@ -355,44 +379,7 @@ public class StarEntity extends Entity {
         compound.putBoolean("HasLanded", this.hasLanded());
         compound.putInt("GroundTicks", this.getGroundTicks());
         if (this.placedLightPos != null) {
-            compound.put("PlacedLightPos", NbtUtils.writeBlockPos(this.placedLightPos));
-        }
-    }
-
-    private static class ClientSoundHelper {
-        private static void playStarSound(StarEntity entity) {
-            Minecraft.getInstance().getSoundManager().play(
-                    new StarSoundInstance(entity, ModSounds.STAR.get())
-            );
-        }
-        private static void playStarFallSound(StarEntity entity) {
-            Minecraft.getInstance().getSoundManager().play(
-                    new StarFallSoundInstance(entity, ModSounds.STAR_FALL.get())
-            );
-        }
-    }
-
-    private static class ClientParticleHelper {
-        private static void spawnLandingBurst(StarEntity entity) {
-            Minecraft mc = Minecraft.getInstance();
-            int particleCount = 50;
-            for (int i = 0; i < particleCount; i++) {
-                double angle = entity.random.nextDouble() * Math.PI * 2.0;
-                double speed = 0.15 + entity.random.nextDouble() * 0.25;
-                double vx = Math.cos(angle) * speed;
-                double vy = 0.1 + entity.random.nextDouble() * 0.25;
-                double vz = Math.sin(angle) * speed;
-                Particle particle = mc.particleEngine.createParticle(
-                        ModParticles.STAR_PARTICLE.get(),
-                        entity.getX(),
-                        entity.getY() + 0.5,
-                        entity.getZ(),
-                        vx, vy, vz
-                );
-                if (particle != null) {
-                    particle.scale(1.0F);
-                }
-            }
+            compound.putLong("PlacedLightPos", this.placedLightPos.asLong());
         }
     }
 

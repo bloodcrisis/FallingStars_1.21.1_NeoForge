@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.pantrymoth.fallingstarsredux.block.custom.StarrySandBlock;
 import net.pantrymoth.fallingstarsredux.block.entity.ModBlockEntities;
 
 import java.util.Collections;
@@ -14,14 +15,43 @@ public class StarGlassBeamEntity extends BlockEntity {
     public static final Set<StarGlassBeamEntity> CLIENT_BEAMS =
             Collections.newSetFromMap(new ConcurrentHashMap<>());
 
+    private int cachedLightBelow = -1;
+
     public StarGlassBeamEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STAR_GLASS_BEAM.get(), pos, state);
+    }
+
+    public int getCachedLightBelow() {
+        if (this.cachedLightBelow < 0) {
+            this.refreshLightBelow();
+        }
+        return Math.max(0, this.cachedLightBelow);
+    }
+
+    public void refreshLightBelow() {
+        if (this.level == null) {
+            this.cachedLightBelow = -1;
+            return;
+        }
+        BlockPos belowPos = this.worldPosition.below();
+        BlockState belowState = this.level.getBlockState(belowPos);
+        if (belowState.isAir()) {
+            this.cachedLightBelow = 0;
+            return;
+        }
+
+        int lightBelow = belowState.getLightEmission(this.level, belowPos);
+        if (lightBelow <= 0 && belowState.getBlock() instanceof StarrySandBlock) {
+            lightBelow = 4;
+        }
+        this.cachedLightBelow = Math.max(0, lightBelow);
     }
 
     @Override
     public void setLevel(Level level) {
         super.setLevel(level);
         if (level != null && level.isClientSide()) {
+            this.refreshLightBelow();
             CLIENT_BEAMS.add(this);
         }
     }
@@ -30,6 +60,7 @@ public class StarGlassBeamEntity extends BlockEntity {
     public void onLoad() {
         super.onLoad();
         if (this.level != null && this.level.isClientSide()) {
+            this.refreshLightBelow();
             CLIENT_BEAMS.add(this);
         }
     }

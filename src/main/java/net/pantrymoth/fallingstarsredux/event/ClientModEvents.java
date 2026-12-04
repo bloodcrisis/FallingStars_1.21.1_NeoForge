@@ -17,6 +17,7 @@ import org.lwjgl.opengl.GL30;
 @EventBusSubscriber(modid = FallingStarsRedux.MOD_ID, value = Dist.CLIENT)
 public class ClientModEvents {
     private static RenderTarget preTranslucentDepthTarget = null;
+    private static boolean hasCapturedDepthThisFrame = false;
 
     private static RenderTarget getOrCreateDepthTarget(int width, int height) {
         if (preTranslucentDepthTarget == null) {
@@ -38,16 +39,25 @@ public class ClientModEvents {
         RenderTarget mainTarget = mc.getMainRenderTarget();
 
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            hasCapturedDepthThisFrame = false;
+            float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+
+            if (!StarGlassRenderer.hasAnythingToRender(level, event.getCamera(), event.getFrustum(), partialTicks)) {
+                return;
+            }
+
             RenderTarget depthCopy = getOrCreateDepthTarget(mainTarget.width, mainTarget.height);
             depthCopy.copyDepthFrom(mainTarget);
             mainTarget.bindWrite(false);
+            hasCapturedDepthThisFrame = true;
             return;
         }
 
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
-            if (preTranslucentDepthTarget == null) {
+            if (!hasCapturedDepthThisFrame || preTranslucentDepthTarget == null) {
                 return;
             }
+            hasCapturedDepthThisFrame = false;
 
             int activeFbo = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
             int width = mainTarget.width;
@@ -66,6 +76,7 @@ public class ClientModEvents {
             StarGlassRenderer.renderAllAfterClouds(
                     level,
                     event.getCamera(),
+                    event.getFrustum(),
                     partialTicks
             );
         }
@@ -74,6 +85,7 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         StarGlassBeamEntity.CLIENT_BEAMS.clear();
+        hasCapturedDepthThisFrame = false;
         if (preTranslucentDepthTarget != null) {
             preTranslucentDepthTarget.destroyBuffers();
             preTranslucentDepthTarget = null;

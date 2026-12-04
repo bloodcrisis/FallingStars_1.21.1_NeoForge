@@ -5,15 +5,15 @@
         "model": "fallingstarsredux:block/white_starry_sand"
       },
       {
-        "model": "fallingstarsredux:block/orange_starry_sand",
+        "model": "fallingstarsredux:block/white_starry_sand",
         "y": 90
       },
       {
-        "model": "fallingstarsredux:block/orange_starry_sand",
+        "model": "fallingstarsredux:block/white_starry_sand",
         "y": 180
       },
       {
-        "model": "fallingstarsredux:block/orange_starry_sand",
+        "model": "fallingstarsredux:block/white_starry_sand",
         "y": 270
       }
     ]

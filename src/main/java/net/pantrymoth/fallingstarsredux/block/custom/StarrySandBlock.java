@@ -49,9 +49,9 @@ public class StarrySandBlock extends FallingBlock {
             BlockPos pos,
             BlockPos neighborPos
     ) {
-        if (!level.isClientSide() && neighborState.isAir()) {
+        if (level instanceof Level realLevel && !realLevel.isClientSide() && neighborState.isAir() && realLevel.isLoaded(neighborPos)) {
             BlockState lightState = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL);
-            level.setBlock(neighborPos, lightState, 3);
+            realLevel.setBlock(neighborPos, lightState, 3);
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
@@ -69,7 +69,7 @@ public class StarrySandBlock extends FallingBlock {
 
         for (Direction direction : Direction.values()) {
             BlockPos neighborPos = centerPos.relative(direction);
-            if (level.getBlockState(neighborPos).isAir()) {
+            if (level.isLoaded(neighborPos) && level.getBlockState(neighborPos).isAir()) {
                 level.setBlock(neighborPos, lightState, 3);
             }
         }
@@ -78,6 +78,9 @@ public class StarrySandBlock extends FallingBlock {
     private void removeAdjacentLights(Level level, BlockPos centerPos) {
         for (Direction direction : Direction.values()) {
             BlockPos neighborPos = centerPos.relative(direction);
+            if (!level.isLoaded(neighborPos)) {
+                continue;
+            }
             BlockState neighborState = level.getBlockState(neighborPos);
 
             if (neighborState.is(Blocks.LIGHT) && neighborState.getValue(LightBlock.LEVEL) == LIGHT_LEVEL) {
@@ -91,7 +94,7 @@ public class StarrySandBlock extends FallingBlock {
     private boolean hasOtherStarrySandNeighbor(Level level, BlockPos lightPos, BlockPos ignoredPos) {
         for (Direction dir : Direction.values()) {
             BlockPos checkPos = lightPos.relative(dir);
-            if (!checkPos.equals(ignoredPos) && level.getBlockState(checkPos).getBlock() instanceof StarrySandBlock) {
+            if (!checkPos.equals(ignoredPos) && level.isLoaded(checkPos) && level.getBlockState(checkPos).getBlock() instanceof StarrySandBlock) {
                 return true;
             }
         }

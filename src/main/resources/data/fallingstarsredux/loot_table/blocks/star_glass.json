@@ -14,10 +14,7 @@
           "functions": [
             {
               "function": "minecraft:copy_state",
-              "block": "fallingstarsredux:star_glass",
-              "properties": [
-                "charges"
-              ]
+              "block": "fallingstarsredux:star_glass"
             }
           ],
           "name": "fallingstarsredux:star_glass"
